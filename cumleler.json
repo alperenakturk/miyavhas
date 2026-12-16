@@ -44,7 +44,8 @@
       "Bir şey itiraf edeyim mi? Seni sevdim. Kimseye söyleme.",
       "Tüylerim silikondan ama kalbim gerçek. Çoğunlukla.",
       "Gece korkarsan beni yak. Gündüz korkarsan onu sonra konuşuruz.",
-      "Dokuz canım var, sekizini senin uykusuzluğun yedi. Biraz uyu, canım."
+      "Dokuz canım var, sekizini senin uykusuzluğun yedi. Biraz uyu, canım.",
+      "İyi ki beni Alperen'in elinden kurtardın. Cidden, onun yanında kalmak ne kadar zordu, anlatamam..."
     ],
     "absurt": [
       "Sence balıklar da bize kedi diyor mu? Bunu düşünmekten uyuyamadım.",
@@ -204,6 +205,27 @@
       "cevap_hayir": "Anlaşıldı. O zaman ona sarıl. Bakalım o seni ısıtıyor mu.",
       "yuz_evet": "ask",
       "yuz_hayir": "kus"
+    },
+    {
+      "id": "enes",
+      "soru": "Selam. Sence Enes Batur'un Netflix'te olması stratejik olarak doğru karar mıydı?",
+      "evet": "Doğruydu",
+      "hayir": "Değildi",
+      "cevap_evet": "Not aldım. Yönetim kuruluna ileteceğim. Yönetim kurulu, ben ve kaşık.",
+      "cevap_hayir": "Cesur bir görüş. Kaşık da öyle düşünüyor. O yüzden konuşmuyoruz.",
+      "yuz_evet": "mutlu",
+      "yuz_hayir": "saskin"
+    },
+    {
+      "id": "strokes",
+      "soru": "Şey, bu arada Alperen bana arada zorla Strokes şarkıları söyletiyordu. Evet biliyorum, çok kötüydü. Ama istersen sana da söyleyebilirim, ne de olsa ezberimde artık.",
+      "evet": "Söyle",
+      "hayir": "Kalsın",
+      "sarkilar": true,
+      "cevap_evet": "Peki. Sözleri biraz karıştırıyor olabilirim. Mi, mi, mi, miyav!",
+      "cevap_hayir": "Teşekkür ederim. Gerçekten. Boğazım da rahatladı. Boğazım var mı bilmiyorum.",
+      "yuz_evet": "ask",
+      "yuz_hayir": "mutlu"
     }
   ],
   "efekt": {

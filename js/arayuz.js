@@ -125,7 +125,7 @@ export function dolapKagidi(k, isler) {
 }
 
 let defterSekme = 'bugun';
-export function defterKagidi(k, veri, sec) {
+export function defterKagidi(k, veri, sec, oku) {
   if (sec) defterSekme = sec;
   const ciz = () => {
     const S = [['bugun', 'Bugün'], ['ruya', 'Rüyalar'], ['rozet', 'Rozetler']];
@@ -139,9 +139,9 @@ export function defterKagidi(k, veri, sec) {
         el('p', { class: 'soluk', style: 'margin-top:8px' }, 'Üçü de bitince 35 balık daha. Liste her gün saat 05.00’te yenilenir.'),
         el('h3', {}, 'Birlikte'), el('p', {}, `${gun}. gün, ${k.ziyaret || 1}. buluşma. ${k.sayac.kirilan ? `Masadan ${k.sayac.kirilan} eşya ittiniz. ` : ''}${k.sayac.oksa ? `${k.sayac.oksa} kere okşadın.` : ''}`)];
     } else if (defterSekme === 'ruya') {
-      ic = [el('p', { class: 'soluk', style: 'margin-bottom:12px' }, k.ruya.length >= I.RUYA_SAYISI ? 'Defter bitti. Kaşık artık dolapta.' : 'Pamuk’u uyut ve biraz bekle. Rüya görürse üstünde bir balon çıkar.'), ...veri.ruyalar.map((r, i) => (k.ruya.includes(i) ? el('div', { class: 'ruya' }, el('b', {}, r.ad), el('p', {}, r.metin)) : el('div', { class: 'ruya bos' }, `${i + 1}. rüya daha görülmedi`)))];
+      ic = [el('p', { class: 'soluk', style: 'margin-bottom:12px' }, k.ruya.length >= I.RUYA_SAYISI ? 'Defter bitti. Kaşık artık dolapta.' : 'Pamuk’u uyut ve biraz bekle. Rüya görürse üstünde bir balon çıkar.'), ...veri.ruyalar.map((r, i) => (k.ruya.includes(i) ? el('button', { class: 'ruya', type: 'button', onclick: (e) => oku(i, e.currentTarget) }, el('b', {}, r.ad), el('p', {}, r.metin), el('small', {}, 'Dinlemek için dokun')) : el('div', { class: 'ruya bos' }, `${i + 1}. rüya daha görülmedi`)))];
     } else ic = el('div', { class: 'rozetler' }, ...I.ROZETLER.map((r) => el('div', { class: `rozet ${k.rozet[r.id] ? 'var' : 'yok'}` }, r.ad, el('p', {}, r.ipucu))));
-    kagit('Defter', [bar, ic].flat());
+    kagit('Defter', [bar, ic].flat(), { kapat: () => oku() });
   };
   ciz();
 }
@@ -153,6 +153,7 @@ export function ayarKagidi(k, isler) {
     el('h3', {}, 'Pamuk seni unutmasın'), el('p', { class: 'soluk' }, 'Her şey yalnızca bu telefonda durur. iPhone, bir hafta hiç uğramazsan site kayıtlarını silebilir. Linki kendine mesaj at; gerekirse açınca kaldığın yerden devam edersin.'),
     el('div', { class: 'dugmeler' }, yedek)].filter(Boolean));
 }
+export function sarkiKagidi(s, kapat) { kagit(s.ad, [el('p', { class: 'soluk' }, 'Lamba sürümü. Sözler tamamen Pamuk’a ait.'), el('div', { class: 'sarki' }, ...[s.ja, s.tr, s.en].map((x) => el('p', {}, x.join('\n')))), el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme', onclick: kagitKapat }, 'Alkışla'))], { kapat }); }
 export function ruyaKagidi(r, kapat) { kagit(`Rüya: ${r.ad}`, [el('p', { style: 'font-size:1.12rem' }, r.metin), el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme', onclick: kagitKapat }, 'Deftere koy'))], { kapat }); }
 export function fotoKagidi(url, paylas, indir) { kagit('Güzel çıktı', [el('img', { class: 'foto-resim', src: url, alt: 'Pamuk’un fotoğrafı' }), el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme sade', onclick: indir }, 'İndir'), paylas ? el('button', { class: 'ana-dugme', onclick: paylas }, 'Paylaş') : null)], { kapat: () => URL.revokeObjectURL(url) }); }
 export function soruKagidi(baslik, metin, evet, yap, kapat) { kagit(baslik, [el('p', {}, metin), el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme sade', onclick: kagitKapat }, 'Vazgeç'), el('button', { class: 'ana-dugme', onclick: () => { yap(); kagitKapat(); } }, evet))], { kapat }); }

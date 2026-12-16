@@ -97,6 +97,9 @@ def main():
     if a.oyun:
         ek = json.loads((KOK / "oyun.json").read_text(encoding="utf-8"))
         liste = [(f"{kat}_{i:02d}", m.replace("{kedi}", veri["kedi"])) for kat, l in ek["tepki"].items() for i, m in enumerate(l, 1)]
+        liste += [(f"ruya_{i:02d}", r["metin"]) for i, r in enumerate(ek["ruyalar"], 1)]
+        for s in ek["sarkilar"]:  # üç dilde, tek parça hâlinde söylenir
+            liste.append((f"sarki_{s['id']}", "\n\n".join(f"[{ton}] ♪ " + " ♪\n".join(s[d]) + " ♪" for d, ton in (("ja", "singing softly, sweet melodic lullaby"), ("tr", "singing, same melody, playful"), ("en", "singing, same melody, warm finale")))))
     if a.say:
         print(f"{len(liste)} konuşma dosyası, {sum(len(m) for _, m in liste)} karakter; {len(veri['efekt'])} efekt")
         return

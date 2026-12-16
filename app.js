@@ -315,8 +315,20 @@ function uykuAdim(dt) {
 
 // ---------- canlılık: sinek, hapşırık, boşta konuşma, trip soruları ----------
 let sonEtki = 0, bostaSure = 22, bostaSayi = 0, kimilT = 9, sinek = null, sinekT = aralik(45, 80), soruAcik = null, soruZaman = 0; const sorulan = new Set();
-function soruSor(s) { soruAcik = s; sorulan.add(s.id); $('#soru-evet').textContent = s.evet.replace(/\s*\p{Extended_Pictographic}/gu, ''); $('#soru-hayir').textContent = s.hayir; goster('#panel', false); goster('#soru', true); yuz('saskin'); clearTimeout(soruZaman); soruZaman = setTimeout(() => { if (soruAcik === s) soruKapat(); }, 25000); soyle(s.soru, `soru_${s.id}`); }
+function soruSor(s) { soruAcik = s; sorulan.add(s.id); $('#soru-evet').textContent = s.evet.replace(/\s*\p{Extended_Pictographic}/gu, ''); $('#soru-hayir').textContent = s.hayir; goster('#soru-evet', !s.sarkilar); goster('#soru-sarki', !!s.sarkilar); if (s.sarkilar) $('#soru-sarki').replaceChildren(...ekstra.sarkilar.map((x) => A.el('button', { class: 'ana-dugme', type: 'button', onclick: () => sarkiSoyle(s, x) }, x.ad))); goster('#panel', false); goster('#soru', true); yuz('saskin'); clearTimeout(soruZaman); soruZaman = setTimeout(() => { if (soruAcik === s) soruKapat(); }, 25000); soyle(s.soru, `soru_${s.id}`); }
 function soruKapat() { soruAcik = null; goster('#soru', false); goster('#panel', true); yuz('normal'); }
+async function sarkiSoyle(s, x) {
+  clearTimeout(soruZaman); soruKapat(); etkilesim(); yuz('ask', 6000); Ses.yukle(`sarki_${x.id}`);
+  await soyle(s.cevap_evet, `soru_${s.id}_evet`); if (mod !== 'normal') return;
+  sus(); A.sarkiKagidi(x, sus); kedi.konus = true; kalpler(6);
+  const ses = await Ses.konus(`sarki_${x.id}`, 6000), no = soyleNo; if (!ses) { kedi.konus = false; return; }
+  const t = setInterval(() => { if (no === soyleNo) kedi.hece = aralik(0.3, 1); }, 160); await ses.bitti; clearInterval(t);
+  if (no === soyleNo) { kedi.konus = false; kalpler(12); etkilesim(); }
+}
+async function ruyaOku(i, kutu) {
+  sus(); document.querySelectorAll('.ruya.calan').forEach((b) => b.classList.remove('calan')); if (i === undefined) return; kutu?.classList.add('calan');
+  const ses = await Ses.konus(`ruya_${String(i + 1).padStart(2, '0')}`, 6000); if (ses) await ses.bitti; kutu?.classList.remove('calan');
+}
 function soruCevap(evet) {
   const s = soruAcik; if (!s) return; clearTimeout(soruZaman); soruKapat(); etkilesim(); const y = evet ? s.yuz_evet : s.yuz_hayir; yuz(y, y === 'kus' ? 8000 : 3000);
   if (y === 'ask') { kalpler(9); Ses.efekt('trill'); kayit.mutluluk = Math.min(100, kayit.mutluluk + 8); } else if (y === 'kus' || y === 'kizgin') { Ses.efekt('tisla'); kayit.mutluluk = Math.max(0, kayit.mutluluk - 5); } else kedi.zipla(0.6);
@@ -434,8 +446,8 @@ async function basla() {
   A.kagitKur(); girdiKur(); $('#uyandir').addEventListener('click', uyandir); $('#onay-evet').addEventListener('click', onayla);
   $('#onay-hayir').addEventListener('click', () => { secilen = null; goster('#onay', false); goster('#isimler', true); tepki('yeniden'); });
   $('#soru-evet').addEventListener('click', () => soruCevap(true)); $('#soru-hayir').addEventListener('click', () => soruCevap(false));
-  $('#ruya-balonu').addEventListener('click', () => { const n = ruyaNo; if (n === null) return; ruyaNo = null; goster('#ruya-balonu', false); Ses.efekt('pop'); if (kayit.ruya.length >= I.RUYA_SAYISI) A.haber('Borçlu kaşık dolapta'); A.ruyaKagidi(ekstra.ruyalar[n]); sonucIsle(I.olay(kayit, 'uykuda')); });
-  const defter = (s) => { if (mod !== 'normal' && mod !== 'uyku') return; I.gorevleriYenile(kayit, Date.now()); kayit.defterGun = kayit.gorev.gun; kaydet(); bilgi(); Ses.efekt('tik'); A.defterKagidi(kayit, ekstra, s); };
+  $('#ruya-balonu').addEventListener('click', () => { const n = ruyaNo; if (n === null) return; ruyaNo = null; goster('#ruya-balonu', false); Ses.efekt('pop'); if (kayit.ruya.length >= I.RUYA_SAYISI) A.haber('Borçlu kaşık dolapta'); A.ruyaKagidi(ekstra.ruyalar[n], sus); ruyaOku(n); sonucIsle(I.olay(kayit, 'uykuda')); });
+  const defter = (s) => { if (mod !== 'normal' && mod !== 'uyku') return; I.gorevleriYenile(kayit, Date.now()); kayit.defterGun = kayit.gorev.gun; kaydet(); bilgi(); Ses.efekt('tik'); A.defterKagidi(kayit, ekstra, s, ruyaOku); };
   const EYLEM = { mama: mamaVer, uyku: uyut, oyna: () => { if (mod === 'normal') { Ses.efekt('tik'); A.oynaKagidi(kayit, oyunAc); } }, dolap: () => { if (mod === 'normal') { Ses.efekt('tik'); A.dolapKagidi(kayit, dolapIsleri); } }, defter: () => defter() };
   document.querySelectorAll('#eylemler button').forEach((b) => b.addEventListener('click', () => { etkilesim(); if (mod === 'uyku' && b.dataset.eylem !== 'uyku' && b.dataset.eylem !== 'defter') { uyan(); return; } EYLEM[b.dataset.eylem](); }));
   $('#seviye').addEventListener('click', () => defter('bugun')); $('#foto').addEventListener('click', fotoCek); $('#oyun-cik').addEventListener('click', () => { if (oyun) oyunBitir(1); });

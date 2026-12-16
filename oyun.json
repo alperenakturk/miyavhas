@@ -136,5 +136,19 @@
     { "ad": "Sen", "metin": "Sen de vardın. Küçücüktün, şarjın yüzde üçtü. Seni ben prize taktım. Sabaha kadar başında bekledim." },
     { "ad": "Çekmece", "metin": "Kaşığın evini buldum. Çekmecede on bir kişi yaşıyorlar. Parayı çocuklarına harcamış. Çay kaşıkları. Çok tatlılar." },
     { "ad": "Borç", "metin": "Kaşık parayı geri getirdi. “Sende kalsın” dedim. Ağladı. Ben de ağladım. Islanınca kısa devre yaptım. Şimdi arkadaşız." }
+  ],
+  "sarkilar": [
+    { "id": "mets", "ad": "Ode to the Mets",
+      "tr": ["Bir topa vurdular, uçtu gitti", "Ben bakakaldım, ışığım bitti", "Kaybettik yine, olsun be canım", "Şarjım yüzde üç, yine de yandım"],
+      "ja": ["ボールは飛んだ、どこへ行った", "ぼくの光も、消えちゃった", "負けてもいいよ、だいじょうぶ", "三パーセントで、まだ光る"],
+      "en": ["The ball flew away over somebody's home", "I'm a lamp in the stands with a bat made of foam", "We lost once again, but I'm glowing, you see", "Three percent left, and it's shining on me"] },
+    { "id": "kader", "ad": "Call It Fate, Call It Karma",
+      "tr": ["Kader mi bu, karma mı", "Kaşık aldı paramı", "Mezatta buldun beni", "Şimdi yak şu lambamı"],
+      "ja": ["運命かな、カルマかな", "スプーンがお金、持ってった", "オークションで会えたね", "さあ、ぼくに灯りをつけて"],
+      "en": ["Maybe it's karma, or fate, my dear", "A spoon took my money and disappeared", "You won me that night for a token or two", "Now switch me on, and I'll shine for you"] },
+    { "id": "selfless", "ad": "Selfless",
+      "tr": ["Kendime bir şey istemem", "Bir balık yeter, iki de yesem", "Işığım senin, odan da benim", "Fedakârım ben, üç olsun derim"],
+      "ja": ["なんにもいらない、ほんとだよ", "さかな一匹、いや二匹", "ひかりはぜんぶ、きみのもの", "やっぱり三匹、おねがいね"],
+      "en": ["I don't need a thing, I'm a generous cat", "One little fish, and I'm happy with that", "My light is all yours, every glow, every beam", "Well, make it three fishes, and maybe some cream"] }
   ]
 }
