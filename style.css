@@ -48,7 +48,7 @@ h2, h3, p { margin: 0; }
 .halka-alt { stroke: rgba(70, 45, 110, .16); }
 .halka { stroke: var(--pati); stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray .8s; }
 #seviye-no { position: absolute; left: 4px; width: 38px; text-align: center; font-size: 1rem; }
-#unvan { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#unvan { font-size: .82rem; line-height: 1.05; text-align: left; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .hap { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px 0 11px; border-radius: 22px; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .hap svg { width: 22px; height: 22px; color: #2f86c9; }
 .hap.zipla { animation: zipla .5s var(--yay); }
@@ -108,6 +108,18 @@ h2, h3, p { margin: 0; }
 #oyun-sure { font-size: 1.1rem; }
 
 /* ---------- kâğıt: alttan açılan panel ---------- */
+/* Dolap açıkken sahne yukarı kayar, denediğin şey kedinin üstünde görünür */
+#tuval { transition: transform .38s cubic-bezier(.3, 1.2, .5, 1); }
+body.dolapta #tuval { transform: translateY(-23dvh); }
+body.dolapta #balon { display: none; }
+body.dolapta #perde { background: none; }
+body.dolapta #kagit { max-height: 48dvh; height: 48dvh; }
+body.dolapta #haberler { top: max(10px, env(safe-area-inset-top)); }
+@media (min-aspect-ratio: 1/1) { /* yatay ekranda dolap sağda durur */
+  body.dolapta #tuval { transform: translateX(-21vw); }
+  body.dolapta { background: var(--gece); }
+  body.dolapta #kagit { left: auto; right: 0; transform: none; animation: none; width: 42vw; height: 100dvh; max-height: none; border-radius: 30px 0 0 30px; }
+}
 #perde { position: absolute; inset: 0; background: rgba(14, 8, 40, .42); animation: belir .2s; }
 @keyframes belir { from { opacity: 0; } }
 #kagit {
@@ -136,7 +148,7 @@ h2, h3, p { margin: 0; }
 .esya canvas { width: 100%; height: 80px; object-fit: cover; border-radius: 15px; background: #332c60; }
 .esya.genis { grid-column: span 1; }
 .esya[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--pati); }
-.esya.kilitli canvas { filter: grayscale(.75) brightness(.72); }
+.esya.kilitli canvas { filter: saturate(.75) brightness(.78); }
 .esya small { display: inline-flex; align-items: center; gap: 4px; font-size: .84rem; color: var(--soluk); }
 .esya small svg { width: 15px; height: 15px; }
 .esya small.fiyat { color: #1f6ea8; }

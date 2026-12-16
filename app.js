@@ -121,7 +121,7 @@ const dolapIsleri = {
 const bilgi = () => { A.bilgi(kayit); goster('#defter-nokta', kayit.gorev.liste.some((g) => g.n < I.GOREVLER[g.id].hedef) && kayit.defterGun !== kayit.gorev.gun); };
 function sonucIsle(r) {
   for (const g of r.gorevler) A.haber(`Görev bitti: ${I.GOREVLER[g].ad}`, 20);
-  if (r.hepsi) A.haber('Bugünün bütün işleri bitti', 35);
+  if (r.hepsi) { A.haber('Bugünün bütün işleri bitti', 35); setTimeout(() => { if (mod === 'normal' && !konusuyor) tepki('gorev'); }, 5000); }
   for (const z of r.rozetler) A.haber(`Rozet: ${I.ROZETLER.find((x) => x.id === z).ad}`, 15);
   if (r.gorevler.length || r.rozetler.length) Ses.efekt('al');
   if (r.seviye) seviyeAtla(r.seviye);
@@ -284,7 +284,7 @@ function hareketKur() {
   });
 }
 const mode = () => mod === 'normal' && !A.kagitAcik();
-function salla() { if (kizdir(25)) return; etkilesim(); yuz('sersem', 3000); kedi.seker(0.7); Ses.efekt('miyav'); setTimeout(() => { if (mod === 'normal') tepki('salla'); }, 400); olay('salla', 1, 0, -2); }
+function salla() { if (soruAcik || kizdir(25)) return; etkilesim(); yuz('sersem', 3000); kedi.seker(0.7); Ses.efekt('miyav'); setTimeout(() => { if (mod === 'normal') tepki('salla'); }, 400); olay('salla', 1, 0, -2); }
 
 // ---------- bakım ----------
 let mama = null;
@@ -351,7 +351,7 @@ function oyunBasla(id) {
   A.kagitKapat(); if (kayit.ogren < 3) { kayit.ogren = 3; kaydet(); } sus(); parmakBirak(true); parca.temizle(); sinek = null; mama = null; clearTimeout(yuzZaman); mod = 'oyun';
   for (const x of ['#ust', '#panel', '#soru']) goster(x, false); goster('#oyun-ust', true); kedi.y = 0; kedi.vy = kedi.vx = 0; kedi.ziplaIste = null; kedi.onKon = konma; kedi.yuz('normal');
   // Önce ölçüleri kur, sonra oyunu yarat: oyunlar ölçüleri başta okur.
-  const O = { lazer: { olcek: 0.95 }, itme: { olcek: 0.74, zeminOrani: 0.6, kx: 0.24 }, yagmur: { olcek: 0.8 }, ruya: { olcek: 0.42, kendiArka: true, kx: 0.27 }, hafiza: { olcek: 0.92, zeminOrani: (H - Math.min(H * 0.34, 262) - 50) / H } }[id];
+  const O = { lazer: { olcek: 0.95 }, itme: { olcek: 0.74, zeminOrani: 0.6, kx: 0.5 - (0.26 * Math.min(W, H * 0.66)) / W }, yagmur: { olcek: 0.8 }, ruya: { olcek: 0.42, kendiArka: true, kx: 0.27 }, hafiza: { olcek: 0.92, zeminOrani: (H - Math.min(H * 0.34, 262) - 50) / H } }[id];
   oyun = { id, o: O, puan: 0, can: 0, sure: null, dur: 'oyun' }; boyutla();
   const o = FABRIKA[id]({ S: sahne.S, kedi, parca, ses: (a) => Ses.efekt(a), sarsinti: (n) => { sarsinti = Math.min(10, sarsinti + n); titre(Math.min(30, n * 7)); }, canSayisi: () => oyun.can, olay: (a) => sonucIsle(I.olay(kayit, a)), laf: (k, p) => { if (Math.random() < p) tepki(k); },
     puan(n, x, y, renk, ad) { oyun.puan += n; $('#oyun-puan').textContent = oyun.puan; A.zipla($('#oyun-puan')); parca.yazi(ad ? `${ad} +${n}` : `+${n}`, sinirla(x, 60, W - 60), y, { renk, b: ad ? 21 : 24 }); },
@@ -372,9 +372,10 @@ function odayaDon() { mod = 'normal'; oyun = null; parca.temizle(); goster('#oyu
 
 // ---------- fotoğraf ----------
 function fotoCek() {
-  if (mod !== 'normal' && mod !== 'uyku') return; Ses.efekt('foto'); parlama = 1; const b = document.createElement('canvas'), w = Math.min(W, H * 0.8), h = Math.min(H * 0.8, w * 1.25), o = 1080 / w, alt = 150; b.width = 1080; b.height = Math.round(h * o) + alt; const x = b.getContext('2d');
+  if (mod !== 'normal' && mod !== 'uyku') return; Ses.efekt('foto'); parlama = 0; const b = document.createElement('canvas'), w = Math.min(W, H * 0.8), h = Math.min(H * 0.8, w * 1.25), o = 1080 / w, alt = 150; b.width = 1080; b.height = Math.round(h * o) + alt; const x = b.getContext('2d');
   x.fillStyle = '#f3f0fa'; x.fillRect(0, 0, b.width, b.height); const sol = (W - w) / 2, tepe = sinirla(kedi.zemin + 60 - h, 0, H - h); ciz(); x.drawImage(tuval, sol * dpr, tepe * dpr, w * dpr, h * dpr, 36, 36, 1080 - 72, Math.round(h * o) - 36);
   x.fillStyle = '#2a2140'; x.font = '700 54px "National Park",system-ui,sans-serif'; x.textAlign = 'center'; x.fillText(`Pamuk ve ${kayit.sahip}`, 540, b.height - 78); x.font = '400 34px "National Park",system-ui,sans-serif'; x.fillText(new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }), 540, b.height - 30);
+  parlama = 1;
   b.toBlob((blob) => {
     if (!blob) return; const url = URL.createObjectURL(blob), dosya = new File([blob], 'pamuk.jpg', { type: 'image/jpeg' }), paylasir = navigator.canShare?.({ files: [dosya] });
     A.fotoKagidi(url, paylasir ? () => navigator.share({ files: [dosya] }).catch(() => {}) : null, () => { const a = A.el('a', { href: url, download: 'pamuk.jpg' }); document.body.append(a); a.click(); a.remove(); }); if (mod === 'normal') { yuz('mutlu', 2000); if (!konusuyor) tepki('foto'); } olay('foto', 2);
@@ -383,7 +384,7 @@ function fotoCek() {
 let parlama = 0;
 
 // ---------- döngü ----------
-let onceki = performance.now(), yavas = 0, kare = 0, renkAdi = '';
+let onceki = performance.now(), kareT = 0, kareN = 0, kare = 0, renkAdi = '', kaliteOnce = null, kaliteSabit = false;
 function guncelle(dt) {
   saat += dt; sinir = Math.max(0, sinir - dt * 7); if (sinir < 30) uyari1 = false; if (sinir < 50) uyari2 = false;
   if (!(mod === 'oyun' && oyun.id === 'hafiza')) kedi.renk = gokkusagi ? hsl((saat * 34) % 360, 0.95, 0.68) : renkKar(kedi.renk, renkHedef, Math.min(1, dt * 6));
@@ -409,10 +410,16 @@ function ciz() {
 const HAYALET = { isik: { d: 0 }, x: 0, y: 0, s: 1, renk: [0, 0, 0] };
 function dongu(t) {
   const ham = t - onceki; onceki = t; guncelle(Math.min(0.05, Math.max(0.001, ham / 1000))); ciz();
-  // Telefon yetişemiyorsa çözünürlüğü kademeli düşür (sekme geri dönüşündeki tek uzun kare sayılmaz)
-  if (ham > 22 && ham < 200) yavas++; if (++kare >= 90) { if (yavas > 45 && kalite > 1) { kalite = Math.max(1, Math.min(kalite, devicePixelRatio || 1) - 0.5); boyutla(); } kare = yavas = 0; }
+  kare++; if (ham < 200) { kareT += ham; kareN++; } if (kareN >= 90) { kaliteBak(kareT / kareN); kareT = kareN = 0; }
   if (kare % 6 === 0) { const r = css(kedi.renk); if (r !== renkAdi) { renkAdi = r; document.documentElement.style.setProperty('--renk', r); } }
   requestAnimationFrame(dongu);
+}
+
+// Telefon yetişemiyorsa çözünürlüğü kademeli düşürür. Düşürmek işe yaramadıysa (ör. iPhone'un Düşük Güç Modu zaten saniyede 30 kare verir) geri alır ve bir daha denemez.
+function kaliteBak(ms) {
+  if (kaliteSabit) return;
+  if (kaliteOnce) { if (ms > kaliteOnce.ms * 0.88) { kalite = kaliteOnce.kalite; kaliteSabit = true; kaliteOnce = null; boyutla(); return; } kaliteOnce = null; }
+  if (ms > 21 && dpr > 1) { kaliteOnce = { ms, kalite }; kalite = Math.max(1, dpr - 0.5); boyutla(); }
 }
 
 // ---------- başlangıç ----------
@@ -425,7 +432,7 @@ async function basla() {
   A.kagitKur(); girdiKur(); $('#uyandir').addEventListener('click', uyandir); $('#onay-evet').addEventListener('click', onayla);
   $('#onay-hayir').addEventListener('click', () => { secilen = null; goster('#onay', false); goster('#isimler', true); tepki('yeniden'); });
   $('#soru-evet').addEventListener('click', () => soruCevap(true)); $('#soru-hayir').addEventListener('click', () => soruCevap(false));
-  $('#ruya-balonu').addEventListener('click', () => { const n = ruyaNo; if (n === null) return; ruyaNo = null; goster('#ruya-balonu', false); Ses.efekt('pop'); if (kayit.ruya.length >= I.RUYA_SAYISI) A.haber('Borçlu kaşık dolapta'); A.ruyaKagidi(ekstra.ruyalar[n]); olay('uykuda'); });
+  $('#ruya-balonu').addEventListener('click', () => { const n = ruyaNo; if (n === null) return; ruyaNo = null; goster('#ruya-balonu', false); Ses.efekt('pop'); if (kayit.ruya.length >= I.RUYA_SAYISI) A.haber('Borçlu kaşık dolapta'); A.ruyaKagidi(ekstra.ruyalar[n]); sonucIsle(I.olay(kayit, 'uykuda')); });
   const defter = (s) => { if (mod !== 'normal' && mod !== 'uyku') return; I.gorevleriYenile(kayit, Date.now()); kayit.defterGun = kayit.gorev.gun; kaydet(); bilgi(); Ses.efekt('tik'); A.defterKagidi(kayit, ekstra, s); };
   const EYLEM = { mama: mamaVer, uyku: uyut, oyna: () => { if (mod === 'normal') { Ses.efekt('tik'); A.oynaKagidi(kayit, oyunAc); } }, dolap: () => { if (mod === 'normal') { Ses.efekt('tik'); A.dolapKagidi(kayit, dolapIsleri); } }, defter: () => defter() };
   document.querySelectorAll('#eylemler button').forEach((b) => b.addEventListener('click', () => { etkilesim(); if (mod === 'uyku' && b.dataset.eylem !== 'uyku' && b.dataset.eylem !== 'defter') { uyan(); return; } EYLEM[b.dataset.eylem](); }));

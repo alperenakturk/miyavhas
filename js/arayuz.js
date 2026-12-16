@@ -46,15 +46,15 @@ function haberGoster() {
 // ---------- kâğıt ----------
 let kapaninca = null, oncekiOdak = null;
 export const kagitAcik = () => !$('#kagit').classList.contains('gizli');
-export function kagit(baslik, icerik, { kapat = null, kapatilir = true } = {}) {
+export function kagit(baslik, icerik, { kapat = null, kapatilir = true, sahneGorunsun = false } = {}) {
   const k = $('#kagit'); if (!kagitAcik()) oncekiOdak = document.activeElement;
-  kapaninca = kapat; $('#kagit-baslik').textContent = baslik; $('#kagit-ic').replaceChildren(...[icerik].flat()); $('#kagit-ic').scrollTop = 0;
+  kapaninca = kapat; document.body.classList.toggle('dolapta', sahneGorunsun); $('#kagit-baslik').textContent = baslik; $('#kagit-ic').replaceChildren(...[icerik].flat()); $('#kagit-ic').scrollTop = 0;
   goster('#kagit-kapat', kapatilir); $('#perde').dataset.kapatilir = kapatilir ? '1' : '';
   goster(k, true); goster('#perde', true); k.focus({ preventScroll: true });
 }
 export function kagitKapat() {
   if (!kagitAcik()) return;
-  goster('#kagit', false); goster('#perde', false); const f = kapaninca; kapaninca = null; $('#kagit-ic').replaceChildren(); oncekiOdak?.focus?.({ preventScroll: true }); if (f) f();
+  goster('#kagit', false); goster('#perde', false); document.body.classList.remove('dolapta'); const f = kapaninca; kapaninca = null; $('#kagit-ic').replaceChildren(); oncekiOdak?.focus?.({ preventScroll: true }); if (f) f();
 }
 export function kagitKur() {
   $('#kagit-kapat').addEventListener('click', kagitKapat);
@@ -119,7 +119,7 @@ export function dolapKagidi(k, isler) {
       };
       ic = el('div', { class: 'izgara' }, sekme !== 'zemin' ? el('button', { class: 'esya', 'aria-pressed': String(takili === 'yok'), onclick: () => { isler.esya({ id: 'yok', tur: sekme }); ciz(); } }, kediResmi(renk, {}, (q) => { q.s = 0.5; q.zemin = 156; }), el('span', {}, 'Sade')) : null, ...l.map(kart));
     }
-    const y = $('#kagit-ic').scrollTop; kagit('Dolap', [bar, ic]); $('#kagit-ic').scrollTop = y;
+    const y = $('#kagit-ic').scrollTop; kagit('Dolap', [bar, ic], { sahneGorunsun: true }); $('#kagit-ic').scrollTop = y;
   };
   ciz();
 }

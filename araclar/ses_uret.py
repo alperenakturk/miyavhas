@@ -13,6 +13,8 @@ Kullanım:
   python3 -I araclar/ses_uret.py --ses ID                    # bütün cümleler (var olanları atlar)
   python3 -I araclar/ses_uret.py --ses ID --sadece giris onay_nevin
   python3 -I araclar/ses_uret.py --efekt                     # miyav, mırr vb. efektler
+  python3 -I araclar/ses_uret.py --oyun --say                # oyunla gelen ek cümleler (oyun.json; ayrı karakter harcar)
+  python3 -I araclar/ses_uret.py --oyun --ses ID             # o ek cümleleri üret
 """
 import argparse, json, os, pathlib, subprocess, sys, urllib.error, urllib.request
 
@@ -87,10 +89,14 @@ def main():
     p.add_argument("--efekt", action="store_true", help="efektleri üret")
     p.add_argument("--liste", action="store_true", help="hesaptaki sesleri listele")
     p.add_argument("--say", action="store_true")
+    p.add_argument("--oyun", action="store_true", help="cumleler.json yerine oyun.json'daki ek cümleler")
     a = p.parse_args()
 
     veri = json.loads((KOK / "cumleler.json").read_text(encoding="utf-8"))
     liste = isler(veri)
+    if a.oyun:
+        ek = json.loads((KOK / "oyun.json").read_text(encoding="utf-8"))
+        liste = [(f"{kat}_{i:02d}", m.replace("{kedi}", veri["kedi"])) for kat, l in ek["tepki"].items() for i, m in enumerate(l, 1)]
     if a.say:
         print(f"{len(liste)} konuşma dosyası, {sum(len(m) for _, m in liste)} karakter; {len(veri['efekt'])} efekt")
         return
