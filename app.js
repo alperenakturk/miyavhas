@@ -215,10 +215,10 @@ function dokun(p) {
   kedi.durt(p.x, p.y, 1); titre(6); parca.patla('nokta', p.x, p.y, 5, { hiz: 90, b: 0.5, g: 120, renkler: ['#fff', css(kedi.renk)] }); const hizli = dokunuslar.length >= 3;
   if (kizdir(hizli ? 5 : 2)) return;
   if (dokunuslar.length >= 6 && t - sonGidik > 3.5) { sonGidik = t; dokunuslar.length = 0; sinir += 10; yuz('gidik', 3200); kedi.seker(0.9); Ses.efekt('kikir'); setTimeout(() => { if (mod === 'normal') tepki('gidik'); }, 350); olay('gidik', 2, 0, -2); return; }
-  if (hizli) { Ses.efekt('miyav'); kalpler(1); kedi.zipla(0.3); olay('dokun'); return; }
+  if (hizli) { kalpler(1); kedi.zipla(0.3); olay('dokun'); return; }
   if (ly > -62 && Math.random() < 0.5 && t - sonGobek > 6) { sonGobek = t; sinir += 10; yuz('kizgin', 2600); kedi.seker(0.4); Ses.efekt('tisla'); setTimeout(() => { if (mod === 'normal') tepki('gobek'); }, 450); olay('gobek', 0, 0, -3); return; }
   if (ly < -186 && Math.abs(lx) > 18) kedi[lx < 0 ? 'kulSol' : 'kulSag'].v -= 14;
-  Ses.efekt('miyav'); kalpler(3); yuz('mutlu', 900); kedi.zipla(0.42); olay('dokun', 1, 0, 1);
+  if (Math.random() < 0.2) Ses.efekt('miyav'); kalpler(3); yuz('mutlu', 900); kedi.zipla(0.42); olay('dokun', 1, 0, 1);
   if (!konusuyor) setTimeout(() => { if (!konusuyor && mod === 'normal' && !parmak) tepki(Math.random() < 0.65 ? 'tatli' : 'absurt'); }, 450);
 }
 const etkilesim = () => { sonEtki = saat; };
@@ -233,7 +233,7 @@ function girdiKur() {
     if (mod === 'uyku') { if (kedi.icinde(x, y)) uyan(); return; }
     if (mod === 'kacti') { if (gitti && saat - sonYokum > 3.5) { sonYokum = saat; tepki('yokum'); } return; }
     kedi.bak(x, y);
-    if (mod === 'secim') { if (kedi.icinde(x, y)) { kedi.durt(x, y, 1); Ses.efekt('miyav'); } return; }
+    if (mod === 'secim') { if (kedi.icinde(x, y)) { kedi.durt(x, y, 1); } return; }
     if (soruAcik) return;
     if (sinek && Math.hypot(x - sinek.x, y - sinek.y) < 46) { sinekYakala(); return; }
     if (sahne.kayan && Math.hypot(x - sahne.kayan.x + 20, y - sahne.kayan.y + 8) < 60) { dilek(); return; }

@@ -55,10 +55,14 @@ export const Ses = (() => {
     if (navigator.connection?.saveData) return;
     for (const ad of adlar) try { await (await fetch(`ses/${ad}.mp3`)).arrayBuffer(); } catch {}
   }
-  function cal(buf, { dongu = false, ses = 1, hiz = 1 } = {}) {
+  function cal(buf, { dongu = false, ses = 1, hiz = 1, yumusak = false } = {}) {
     const s = ctx.createBufferSource(); s.buffer = buf; s.loop = dongu; s.playbackRate.value = hiz;
     const g = ctx.createGain(); g.gain.value = ses;
-    s.connect(g).connect(ana); s.start();
+    if (yumusak) { // tiz cızırtıyı keser, sesi yavaşça açar
+      const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2600; s.connect(f).connect(g);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.linearRampToValueAtTime(ses, ctx.currentTime + 0.06);
+    } else s.connect(g);
+    g.connect(ana); s.start();
     const bitti = new Promise((r) => { s.onended = r; });
     return { bitti, dur() { try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.04); s.stop(ctx.currentTime + 0.2); } catch {} } };
   }
@@ -95,8 +99,8 @@ export const Ses = (() => {
     cigneme(t) { for (let i = 0; i < 6; i++) hisir(t + i * 0.15, 0.06, 'bandpass', aralik(700, 1500), 0.7); return 0.9; },
     trill(t) { for (let i = 0; i < 6; i++) ton(t + i * 0.045, 620 + i * 60, 900 + i * 70, 0.05, 'triangle', 0.22); return 0.35; },
     kikir(t) { for (let i = 0; i < 5; i++) agiz(t + i * 0.1, { f: 760 + (i % 2) * 130, sure: 0.075, F1: 350, F2: 2500, tepe: 0.34 }); return 0.5; },
-    hop(t) { ton(t, 190, 430, 0.13, 'sine', 0.2); },
-    kon(t) { ton(t, 170, 75, 0.13, 'sine', 0.34); hisir(t, 0.05, 'lowpass', 600, 0.25); },
+    hop(t) { ton(t, 190, 380, 0.11, 'sine', 0.06); },
+    kon(t) { ton(t, 160, 80, 0.11, 'sine', 0.09); },
     pop(t) { ton(t, 420, 980, 0.06, 'sine', 0.2); },
     tik(t) { ton(t, 900, 620, 0.035, 'triangle', 0.14); },
     boing(t) { ton(t, 150, 290, 0.08, 'triangle', 0.22); ton(t + 0.07, 290, 170, 0.18, 'triangle', 0.2); },
@@ -109,7 +113,7 @@ export const Ses = (() => {
     can(t) { ton(t, 440, 130, 0.36, 'sawtooth', 0.09); },
     kirik(t) { hisir(t, 0.35, 'highpass', 3800, 0.55, 6000); for (let i = 0; i < 7; i++) ton(t + Math.random() * 0.2, aralik(1900, 4600), aralik(1700, 4000), 0.12, 'triangle', 0.09); },
     pat(t) { ton(t, 115, 42, 0.26, 'sine', 0.6); hisir(t, 0.16, 'lowpass', 520, 0.6); },
-    surt(t) { hisir(t, 0.1, 'bandpass', 480, 0.12); },
+    surt(t) { hisir(t, 0.1, 'bandpass', 480, 0.05); },
     vjj(t) { hisir(t, 0.22, 'bandpass', 500, 0.28, 2400); },
     korku(t) { agiz(t, { f: 700, f2: 1300, f3: 1250, sure: 0.32, F1: 500, F1b: 900, F2: 2400, F2b: 2800, tepe: 0.5 }); },
     hapsu(t) { agiz(t, { f: 430, f2: 560, sure: 0.2, F1: 800, F2: 1400, tepe: 0.22 }); hisir(t + 0.3, 0.2, 'highpass', 2200, 0.5, 4200); agiz(t + 0.3, { f: 720, f2: 420, sure: 0.15, F1: 380, F2: 1000, tepe: 0.35 }); },
@@ -121,14 +125,19 @@ export const Ses = (() => {
     isik0(t) { ton(t, 392, 392, 0.45, 'triangle', 0.24); }, isik1(t) { ton(t, 523, 523, 0.45, 'triangle', 0.24); },
     isik2(t) { ton(t, 659, 659, 0.45, 'triangle', 0.22); }, isik3(t) { ton(t, 784, 784, 0.45, 'triangle', 0.22); },
   };
-  const DOSYALI = new Set(['miyav', 'tisla', 'cigneme', 'trill', 'kikir']);
+  // Gerçek kedi sesleri geri planda kalır: konuşmanın epey altında, seyrek ve konuşurken hiç.
+  const DOSYALI = { miyav: 0.1, trill: 0.1, kikir: 0.16, tisla: 0.16, cigneme: 0.3 };
+  const KEDI_ARA = 9; // iki kedi sesi arası en az saniye
+  let kediSes = null, sonKedi = -99;
   // Efekt çalar; aynı adda ses dosyası üretildiyse onu kullanır.
   async function efekt(ad) {
     if (!ctx || !ayar.ses) return;
     const kok = ad === 'miyav' ? sec(['miyav1', 'miyav2', 'miyav3']) : ad, sade = ad.replace(/^(miyav)\d$/, '$1');
-    if (DOSYALI.has(sade)) {
+    if (DOSYALI[sade]) {
+      if (sade !== 'cigneme') { if (konusma || ctx.currentTime - sonKedi < KEDI_ARA) return; sonKedi = ctx.currentTime; }
       const buf = await yukle(kok);
-      if (buf) return cal(buf, { hiz: sade === 'miyav' ? aralik(0.94, 1.08) : 1, ses: 0.9 }).bitti;
+      if (konusma && sade !== 'cigneme') return;
+      if (buf) { kediSes = cal(buf, { hiz: sade === 'miyav' ? aralik(0.94, 1.08) : 1, ses: DOSYALI[sade], yumusak: true }); return kediSes.bitti; }
     }
     sentez[sade]?.(ctx.currentTime + 0.005);
   }
@@ -138,11 +147,11 @@ export const Ses = (() => {
     const no = ++mirrNo; mirr = { dur() {} };
     const buf = await yukle('mirr');
     if (no !== mirrNo) return;
-    if (buf) { mirr = cal(buf, { dongu: true, ses: 0.7 }); return; }
+    if (buf) { mirr = cal(buf, { dongu: true, ses: 0.3, yumusak: true }); return; }
     // Nefes alıp veren 25 Hz'lik darbeler
     const s = ctx.createBufferSource(); s.buffer = gurultuTampon(); s.loop = true; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 240;
     const g = ctx.createGain(), n = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain(), z = ctx.createOscillator(), zg = ctx.createGain(); g.gain.value = 0.5; n.gain.value = 0;
-    n.gain.setTargetAtTime(1.5, ctx.currentTime, 0.12); l.type = 'sawtooth'; l.frequency.value = 25; lg.gain.value = 0.5; z.frequency.value = 0.55; zg.gain.value = 4;
+    n.gain.setTargetAtTime(0.5, ctx.currentTime, 0.12); l.type = 'sawtooth'; l.frequency.value = 25; lg.gain.value = 0.5; z.frequency.value = 0.55; zg.gain.value = 4;
     z.connect(zg).connect(l.frequency); l.connect(lg).connect(g.gain); s.connect(f).connect(g).connect(n).connect(ana); s.start(); l.start(); z.start();
     mirr = { dur() { n.gain.setTargetAtTime(0, ctx.currentTime, 0.08); for (const x of [s, l, z]) x.stop(ctx.currentTime + 0.5); } };
   }
@@ -157,7 +166,8 @@ export const Ses = (() => {
     if (!ctx || !ayar.ses) return null;
     const no = konusNo, buf = await Promise.race([yukle(ad), new Promise((r) => setTimeout(r, sure, null))]);
     if (!buf || no !== konusNo) return null;
-    konusma = cal(buf); return konusma;
+    kediSes?.dur(); kediSes = null;
+    const bu = konusma = cal(buf); bu.bitti.then(() => { if (konusma === bu) konusma = null; }); return bu;
   }
   function hece(harf, oran, soru) {
     if (!ctx || !ayar.ses || ctx.state !== 'running') return false;
