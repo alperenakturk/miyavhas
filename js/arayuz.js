@@ -1,10 +1,10 @@
 // Ekran arayüzü: üst bilgi, bildirimler ve alttan açılan kâğıtlar (oyna, dolap, defter, ayarlar, sonuç).
 // Oyunun kendisini bilmez; yapılacak işleri `isler` ile app.js'ten alır.
-import * as I from './ilerleme.js';
-import { Kedi } from './kedi.js';
-import { odaResmi } from './sahne.js';
-import { renkCoz, TAU } from './araclar.js';
-import { ANLATIM } from './oyunlar.js';
+import * as I from './ilerleme.js?v=dd7ff5aa';
+import { Kedi } from './kedi.js?v=dd7ff5aa';
+import { odaResmi } from './sahne.js?v=dd7ff5aa';
+import { renkCoz, TAU } from './araclar.js?v=dd7ff5aa';
+import { ANLATIM } from './oyunlar.js?v=dd7ff5aa';
 
 export const $ = (s) => document.querySelector(s);
 export const goster = (el, acik = true) => (typeof el === 'string' ? $(el) : el).classList.toggle('gizli', !acik);
@@ -48,13 +48,13 @@ let kapaninca = null, oncekiOdak = null;
 export const kagitAcik = () => !$('#kagit').classList.contains('gizli');
 export function kagit(baslik, icerik, { kapat = null, kapatilir = true, sahneGorunsun = false } = {}) {
   const k = $('#kagit'); if (!kagitAcik()) oncekiOdak = document.activeElement;
-  kapaninca = kapat; document.body.classList.toggle('dolapta', sahneGorunsun); $('#kagit-baslik').textContent = baslik; $('#kagit-ic').replaceChildren(...[icerik].flat()); $('#kagit-ic').scrollTop = 0;
+  kapaninca = kapat; document.body.classList.add('kagitli'); document.body.classList.toggle('dolapta', sahneGorunsun); $('#kagit-baslik').textContent = baslik; $('#kagit-ic').replaceChildren(...[icerik].flat()); $('#kagit-ic').scrollTop = 0;
   goster('#kagit-kapat', kapatilir); $('#perde').dataset.kapatilir = kapatilir ? '1' : '';
   goster(k, true); goster('#perde', true); k.focus({ preventScroll: true });
 }
 export function kagitKapat() {
   if (!kagitAcik()) return;
-  goster('#kagit', false); goster('#perde', false); document.body.classList.remove('dolapta'); const f = kapaninca; kapaninca = null; $('#kagit-ic').replaceChildren(); oncekiOdak?.focus?.({ preventScroll: true }); if (f) f();
+  goster('#kagit', false); goster('#perde', false); document.body.classList.remove('dolapta', 'kagitli'); const f = kapaninca; kapaninca = null; $('#kagit-ic').replaceChildren(); oncekiOdak?.focus?.({ preventScroll: true }); if (f) f();
 }
 export function kagitKur() {
   $('#kagit-kapat').addEventListener('click', kagitKapat);
@@ -63,7 +63,7 @@ export function kagitKur() {
     if (!kagitAcik()) return;
     if (e.key === 'Escape' && $('#perde').dataset.kapatilir) kagitKapat();
     if (e.key === 'Tab') { // odak kâğıdın içinde döner
-      const l = [...$('#kagit').querySelectorAll('button')].filter((b) => b.offsetParent); if (!l.length) return; const i = l.indexOf(document.activeElement);
+      const l = [...$('#kagit').querySelectorAll('button, input, select, textarea')].filter((b) => b.offsetParent); if (!l.length) return; const i = l.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); l[l.length - 1].focus(); } else if (!e.shiftKey && i === l.length - 1) { e.preventDefault(); l[0].focus(); }
     }
   });
@@ -107,17 +107,20 @@ export function sonucKagidi(id, puan, r, tekrar, bitir) {
 let sekme = 'renk';
 export function dolapKagidi(k, isler) {
   const ciz = () => {
-    const S = [['renk', 'Işık'], ['bas', 'Baş'], ['yuz', 'Yüz'], ['boyun', 'Boyun'], ['zemin', 'Yer']];
+    const S = [['renk', 'Işık'], ['kurk', 'Kürk'], ['bas', 'Baş'], ['yuz', 'Yüz'], ['boyun', 'Boyun'], ['zemin', 'Yer']];
     const bar = el('div', { class: 'sekmeler', role: 'tablist' }, ...S.map(([id, ad]) => el('button', { role: 'tab', 'aria-selected': String(sekme === id), onclick: () => { sekme = id; isler.ses('tik'); ciz(); } }, ad)));
+    const renk = renkCoz(k.renk?.[0] === '#' ? k.renk : '#fff4e0'), bak = { desen: k.desen, gozRenk: k.goz, harf: (k.sahip || '')[0] };
     let ic;
-    if (sekme === 'renk') ic = el('div', { class: 'renkler' }, ...RENKLER.map(([r, ad]) => el('button', { class: `renk${r === 'gokkusagi' ? ' gokkusagi' : ''}`, 'aria-label': ad, 'aria-pressed': String((k.renk || RENKLER[1][0]) === r), style: r[0] === '#' ? `background:${r}` : undefined, onclick: () => { isler.renk(r); ciz(); } })));
+    if (sekme === 'kurk') ic = el('div', {}, el('div', { class: 'izgara' }, ...I.DESENLER.map(([id, ad]) => el('button', { class: 'esya', 'aria-pressed': String(k.desen === id), onclick: () => { isler.gorunus('desen', id); ciz(); } }, kediResmi(renk, {}, (q) => { Object.assign(q, bak, { desen: id }); q.s = 0.62; q.zemin = 160; }), el('span', {}, ad)))),
+      el('h3', {}, 'Göz rengi'), el('div', { class: 'renkler' }, ...I.GOZLER.map(([id, ad]) => el('button', { class: 'renk', 'aria-label': ad, 'aria-pressed': String(k.goz === id), style: `background:${id}`, onclick: () => { isler.gorunus('goz', id); ciz(); } }))));
+    else if (sekme === 'renk') ic = el('div', { class: 'renkler' }, ...RENKLER.map(([r, ad]) => el('button', { class: `renk${r === 'gokkusagi' ? ' gokkusagi' : ''}`, 'aria-label': ad, 'aria-pressed': String(k.renk === r), style: r[0] === '#' ? `background:${r}` : undefined, onclick: () => { isler.renk(r); ciz(); } })));
     else {
-      const renk = renkCoz(k.renk?.[0] === '#' ? k.renk : '#ffb86b'), l = I.ESYALAR.filter((e) => e.tur === sekme), takili = sekme === 'zemin' ? k.zemin : k.giysi[sekme], sv = I.seviye(k.xp).no;
+      const l = I.ESYALAR.filter((e) => e.tur === sekme), takili = sekme === 'zemin' ? k.zemin : k.giysi[sekme], sv = I.seviye(k.xp).no;
       const kart = (e) => {
         const var1 = I.sahipMi(k, e.id), alt = var1 ? null : e.odul ? el('small', {}, simge('kilit'), 'Rüyalar') : e.seviye > sv ? el('small', {}, simge('kilit'), `${e.seviye}. seviye`) : el('small', { class: 'fiyat' }, simge('balik'), String(e.fiyat));
-        return el('button', { class: `esya${var1 ? '' : ' kilitli'}`, 'aria-pressed': String(takili === e.id), onclick: () => { isler.esya(e); ciz(); } }, sekme === 'zemin' ? zeminResmi(e.id) : kediResmi(renk, { [sekme]: e.id }, (q) => { q.s = sekme === 'bas' ? 0.5 : 0.62; q.zemin = sekme === 'bas' ? 156 : 172; }), el('span', {}, e.ad), alt);
+        return el('button', { class: `esya${var1 ? '' : ' kilitli'}`, 'aria-pressed': String(takili === e.id), onclick: () => { isler.esya(e); ciz(); } }, sekme === 'zemin' ? zeminResmi(e.id) : kediResmi(renk, { [sekme]: e.id }, (q) => { Object.assign(q, bak); q.s = sekme === 'bas' ? 0.5 : 0.62; q.zemin = sekme === 'bas' ? 156 : 172; }), el('span', {}, e.ad), alt);
       };
-      ic = el('div', { class: 'izgara' }, sekme !== 'zemin' ? el('button', { class: 'esya', 'aria-pressed': String(takili === 'yok'), onclick: () => { isler.esya({ id: 'yok', tur: sekme }); ciz(); } }, kediResmi(renk, {}, (q) => { q.s = 0.5; q.zemin = 156; }), el('span', {}, 'Sade')) : null, ...l.map(kart));
+      ic = el('div', { class: 'izgara' }, sekme !== 'zemin' ? el('button', { class: 'esya', 'aria-pressed': String(takili === 'yok'), onclick: () => { isler.esya({ id: 'yok', tur: sekme }); ciz(); } }, kediResmi(renk, {}, (q) => { Object.assign(q, bak); q.s = 0.5; q.zemin = 156; }), el('span', {}, 'Sade')) : null, ...l.map(kart));
     }
     const y = $('#kagit-ic').scrollTop; kagit('Dolap', [bar, ic], { sahneGorunsun: true }); $('#kagit-ic').scrollTop = y;
   };
@@ -129,7 +132,7 @@ export function defterKagidi(k, veri, sec, oku) {
   if (sec) defterSekme = sec;
   const ciz = () => {
     const S = [['bugun', 'Bugün'], ['ruya', 'Rüyalar'], ['rozet', 'Rozetler']];
-    const bar = el('div', { class: 'sekmeler', role: 'tablist' }, ...S.map(([id, ad]) => el('button', { role: 'tab', 'aria-selected': String(defterSekme === id), onclick: () => { defterSekme = id; ciz(); } }, ad)));
+    const bar = el('div', { class: 'sekmeler', role: 'tablist' }, ...S.map(([id, ad]) => el('button', { role: 'tab', 'aria-selected': String(defterSekme === id), onclick: () => { defterSekme = id; oku(); ciz(); } }, ad)));
     let ic;
     if (defterSekme === 'bugun') {
       const s = I.seviye(k.xp), gun = k.tarih ? Math.max(1, Math.floor((Date.now() - new Date(k.tarih)) / 864e5) + 1) : 1;
@@ -137,23 +140,62 @@ export function defterKagidi(k, veri, sec, oku) {
         el('h3', {}, 'Bugünün işleri'),
         ...k.gorev.liste.map((g) => { const G = I.GOREVLER[g.id], b = g.n >= G.hedef; return el('div', { class: `gorev${b ? ' bitti' : ''}` }, el('span', { class: 'kutucuk' }, b ? simge('tik') : null), el('span', { class: 'gorev-ad' }, G.ad), b ? null : G.hedef > 1 ? el('span', { class: 'soluk' }, `${g.n}/${G.hedef}`) : odul(20)); }),
         el('p', { class: 'soluk', style: 'margin-top:8px' }, 'Üçü de bitince 35 balık daha. Liste her gün saat 05.00’te yenilenir.'),
-        el('h3', {}, 'Birlikte'), el('p', {}, `${gun}. gün, ${k.ziyaret || 1}. buluşma. ${k.sayac.kirilan ? `Masadan ${k.sayac.kirilan} eşya ittiniz. ` : ''}${k.sayac.oksa ? `${k.sayac.oksa} kere okşadın.` : ''}`)];
+        el('h3', {}, 'Birlikte'), el('p', {}, `${gun}. gün, ${k.ziyaret || 1}. buluşma. ${k.sayac.kirilan ? `Masadan ${k.sayac.kirilan} eşya ittiniz. ` : ''}${k.sayac.oksa ? `${k.sayac.oksa} kere okşadın.` : ''}`),
+        ...(Object.keys(k.ilkler).length ? [el('h3', {}, 'İlkler'), el('div', { class: 'ilkler' }, ...Object.entries(k.ilkler).filter(([a]) => I.ILKLER[a]).sort((a, b) => (a[1] < b[1] ? -1 : 1)).map(([a, g]) => el('p', {}, el('b', {}, I.ILKLER[a]), el('span', {}, new Date(`${g}T12:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })))))] : [])];
     } else if (defterSekme === 'ruya') {
-      ic = [el('p', { class: 'soluk', style: 'margin-bottom:12px' }, k.ruya.length >= I.RUYA_SAYISI ? 'Defter bitti. Kaşık artık dolapta.' : 'Pamuk’u uyut ve biraz bekle. Rüya görürse üstünde bir balon çıkar.'), ...veri.ruyalar.map((r, i) => (k.ruya.includes(i) ? el('button', { class: 'ruya', type: 'button', onclick: (e) => oku(i, e.currentTarget) }, el('b', {}, r.ad), el('p', {}, r.metin), el('small', {}, 'Dinlemek için dokun')) : el('div', { class: 'ruya bos' }, `${i + 1}. rüya daha görülmedi`)))];
+      ic = [el('p', { class: 'soluk', style: 'margin-bottom:12px' }, k.ruya.length >= I.RUYA_SAYISI ? 'Defter bitti. Kaşık artık dolapta.' : 'Otistik Pamuk’u uyut ve biraz bekle. Rüya görürse üstünde bir balon çıkar.'), ...veri.ruyalar.map((r, i) => (k.ruya.includes(i) ? el('button', { class: 'ruya', type: 'button', onclick: (e) => oku(i, e.currentTarget.querySelector('p')) }, el('b', {}, r.ad), el('p', {}, r.metin), el('small', {}, 'Dinlemek için dokun')) : el('div', { class: 'ruya bos' }, `${i + 1}. rüya daha görülmedi`)))];
     } else ic = el('div', { class: 'rozetler' }, ...I.ROZETLER.map((r) => el('div', { class: `rozet ${k.rozet[r.id] ? 'var' : 'yok'}` }, r.ad, el('p', {}, r.ipucu))));
     kagit('Defter', [bar, ic].flat(), { kapat: () => oku() });
   };
   ciz();
 }
 
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const iki = (n) => String(n).padStart(2, '0');
+export async function kopyala(metin) {
+  try { await navigator.clipboard.writeText(metin); return true; } catch {}
+  const t = el('textarea', { class: 'gizli-kopya', readonly: true }); t.value = metin; $('#kagit').append(t); t.select(); t.setSelectionRange(0, metin.length); let oldu = false; try { oldu = document.execCommand('copy'); } catch {} t.remove(); return oldu; // eski tarayıcı
+}
 export function ayarKagidi(k, isler) {
   const satir = (a, ad) => { const b = el('button', { class: 'ayar', role: 'switch', 'aria-checked': String(k.ayar[a] !== false), onclick: () => { isler.ayar(a, k.ayar[a] === false); b.setAttribute('aria-checked', String(k.ayar[a] !== false)); } }, ad, el('i')); return b; };
-  const yedek = el('button', { class: 'ana-dugme sade', onclick: async () => { yedek.textContent = (await isler.yedek()) ? 'Kopyalandı' : 'Kopyalanamadı'; } }, 'Yedek linkini kopyala');
+  const [ay0, gun0] = (k.dogum || '').split('-').map(Number);
+  const gun = el('select', { 'aria-label': 'Gün' }, el('option', { value: '' }, 'Gün'), ...Array.from({ length: 31 }, (_, i) => el('option', { value: i + 1, selected: gun0 === i + 1 }, String(i + 1))));
+  const ay = el('select', { 'aria-label': 'Ay' }, el('option', { value: '' }, 'Ay'), ...AYLAR.map((x, i) => el('option', { value: i + 1, selected: ay0 === i + 1 }, x)));
+  const dogum = () => { const son = ay.value ? new Date(2024, +ay.value, 0).getDate() : 31; if (+gun.value > son) gun.value = son; isler.dogum(gun.value && ay.value ? `${iki(ay.value)}-${iki(gun.value)}` : null); };
+  gun.addEventListener('change', dogum); ay.addEventListener('change', dogum);
+  const durum = el('p', { class: 'soluk', role: 'status' }), elle = el('textarea', { class: 'kod gizli', readonly: true, rows: 3, 'aria-label': 'Taşıma linki' });
+  const kop = el('button', { class: 'ana-dugme sade', onclick: async () => { const l = isler.link(); if (await kopyala(l)) durum.textContent = 'Kopyalandı. Yeni telefonda aç ya da açılıştaki “Başka telefondan taşı”ya yapıştır.'; else { elle.value = l; goster(elle, true); elle.select(); durum.textContent = 'Kendiliğinden kopyalanamadı. Kutudakini basılı tutup kopyala.'; } } }, 'Linki kopyala');
+  const gonder = navigator.share ? el('button', { class: 'ana-dugme', onclick: () => navigator.share({ url: isler.link() }).catch(() => {}) }, 'Linki gönder') : null;
   kagit('Ayarlar', [satir('ses', 'Ses'), satir('muzik', 'Müzik'), 'vibrate' in navigator ? satir('titresim', 'Titreşim') : null,
-    el('h3', {}, 'Pamuk seni unutmasın'), el('p', { class: 'soluk' }, 'Her şey yalnızca bu telefonda durur. iPhone, bir hafta hiç uğramazsan site kayıtlarını silebilir. Linki kendine mesaj at; gerekirse açınca kaldığın yerden devam edersin.'),
-    el('div', { class: 'dugmeler' }, yedek)].filter(Boolean));
+    el('h3', {}, 'Doğum günün'), el('p', { class: 'soluk' }, 'O gün uğrarsan seni kutlar. Hiçbir sunucuya gitmez, bu telefonda durur.'), el('div', { class: 'secimler' }, gun, ay),
+    el('h3', {}, 'Başka telefona taşı'), el('p', { class: 'soluk' }, 'Bu link bütün kaydını taşır: balıklar, kıyafetler, rüyalar, rozetler. Kendine de at: iPhone, bir hafta uğramazsan site kayıtlarını silebiliyor.'),
+    el('div', { class: 'dugmeler' }, kop, gonder), durum, elle,
+    el('h3', {}, 'Başka telefondan al'), kodAlani(isler.yukle), isler.onceki ? el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme sade', onclick: () => isler.yukle(isler.onceki) }, 'Önceki kaydı geri getir')) : null].filter(Boolean));
 }
-export function sarkiKagidi(s, kapat) { kagit(s.ad, [el('p', { class: 'soluk' }, 'Lamba sürümü. Sözler tamamen Pamuk’a ait.'), el('div', { class: 'sarki' }, ...[s.ja, s.tr, s.en].map((x) => el('p', {}, x.join('\n')))), el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme', onclick: kagitKapat }, 'Alkışla'))], { kapat }); }
-export function ruyaKagidi(r, kapat) { kagit(`Rüya: ${r.ad}`, [el('p', { style: 'font-size:1.12rem' }, r.metin), el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme', onclick: kagitKapat }, 'Deftere koy'))], { kapat }); }
-export function fotoKagidi(url, paylas, indir) { kagit('Güzel çıktı', [el('img', { class: 'foto-resim', src: url, alt: 'Pamuk’un fotoğrafı' }), el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme sade', onclick: indir }, 'İndir'), paylas ? el('button', { class: 'ana-dugme', onclick: paylas }, 'Paylaş') : null)], { kapat: () => URL.revokeObjectURL(url) }); }
-export function soruKagidi(baslik, metin, evet, yap, kapat) { kagit(baslik, [el('p', {}, metin), el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme sade', onclick: kagitKapat }, 'Vazgeç'), el('button', { class: 'ana-dugme', onclick: () => { yap(); kagitKapat(); } }, evet))], { kapat }); }
+function kodAlani(yukle) { // link ya da kod yapıştırma kutusu
+  const t = el('textarea', { class: 'kod', rows: 3, placeholder: 'Linki ya da kodu buraya yapıştır', 'aria-label': 'Link ya da kod', autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false' }), hata = el('p', { class: 'hata', role: 'alert' });
+  return el('div', {}, t, hata, el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme', onclick: () => { hata.textContent = !t.value.trim() ? 'Önce linki yapıştır.' : yukle(t.value) ? '' : 'Bu kod çözülemedi. Linkin tamamını kopyaladığından emin ol.'; } }, 'Kaydı getir')));
+}
+export function kodKagidi(yukle) { kagit('Başka telefondan taşı', [el('p', { style: 'margin-bottom:12px' }, 'Eski telefonda Ayarlar’ı aç, “Linki kopyala”ya bas ve buraya yapıştır.'), kodAlani(yukle)]); }
+
+// Şarkı sözleri: söylenen satır koyulaşır. Dönen işleve harf sırası verilir (-1: hepsi eşit).
+export function sarkiKagidi(s, kapat) {
+  let yer = 0; const satirlar = [], bolum = [s.ja, s.tr, s.en].map((l) => { const p = el('p', {}, ...l.map((m) => { const e = el('span', {}, m); satirlar.push([yer, e]); yer += m.length + 1; return e; })); yer += 1; return p; }), kutu = el('div', { class: 'sarki soylenen' }, ...bolum);
+  kagit(s.ad, [el('p', { class: 'soluk' }, 'Lamba sürümü. Sözler tamamen Otistik Pamuk’a ait.'), kutu, el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme', onclick: kagitKapat }, 'Alkışla'))], { kapat });
+  let son = null;
+  return (i) => { if (i < 0) { kutu.classList.remove('soylenen'); return; } const b = satirlar.findLast?.(([y]) => y <= i) ?? satirlar.filter(([y]) => y <= i).pop(); if (b[1] === son) return; son?.classList.remove('simdi'); son = b[1]; son.classList.add('simdi'); son.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+}
+// Okunan metin: söylenen yer koyu, kalanı soluk.
+let okunan = null;
+export function okumaBitir() { if (!okunan) return; const { p, metin } = okunan; okunan = null; p.textContent = metin; p.closest('.ruya')?.classList.remove('calan'); }
+export function okumaBasla(p, metin) {
+  okumaBitir(); okunan = { p, metin }; p.closest('.ruya')?.classList.add('calan'); const a = el('span'), b = el('span', { class: 'sonra' }, metin); p.replaceChildren(a, b);
+  return (i) => { a.textContent = metin.slice(0, i); b.textContent = metin.slice(i); };
+}
+export function ruyaKagidi(r, kapat) { const p = el('p', { style: 'font-size:1.12rem' }, r.metin); kagit(`Rüya: ${r.ad}`, [p, el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme', onclick: kagitKapat }, 'Deftere koy'))], { kapat }); return p; }
+export function fotoKagidi(blob, { ad, cercevele, paylas, indir }) {
+  let url = URL.createObjectURL(blob), zaman = 0, no = 0; const img = el('img', { class: 'foto-resim', src: url, alt: ad }), not = el('input', { class: 'kod', type: 'text', maxlength: 40, placeholder: 'Altına bir not yaz (istersen)', 'aria-label': 'Fotoğraf notu', autocomplete: 'off' });
+  not.addEventListener('input', () => { clearTimeout(zaman); const bu = ++no; zaman = setTimeout(async () => { const b = await cercevele(not.value.trim()); if (!b || bu !== no || !img.isConnected) return; URL.revokeObjectURL(url); blob = b; url = URL.createObjectURL(b); img.src = url; }, 250); });
+  kagit('Güzel çıktı', [img, not, el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme sade', onclick: () => indir(url) }, 'İndir'), paylas ? el('button', { class: 'ana-dugme', onclick: () => paylas(blob) }, 'Paylaş') : null)], { kapat: () => setTimeout(() => URL.revokeObjectURL(url), 4000) });
+}
+export function soruKagidi(baslik, metin, evet, yap, kapat) { kagit(baslik, [...[metin].flat().map((m) => el('p', { style: 'margin-bottom:8px' }, m)), el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme sade', onclick: kagitKapat }, 'Vazgeç'), el('button', { class: 'ana-dugme', onclick: () => { yap(); kagitKapat(); } }, evet))], { kapat }); }

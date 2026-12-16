@@ -1,6 +1,6 @@
 // Takılar. Her biri kendi bağlama noktasında (kafa üstü / göz hizası / boyun) (0,0)'a göre çizilir.
 // b(hex) = ışığa göre karartılmış renk · sal = sallanma açısı · onde = yüz öne dönükse 1 · kx = boynun öndeki orta noktası
-import { TAU } from './araclar.js';
+import { TAU } from './araclar.js?v=dd7ff5aa';
 
 const dolu = (c, r) => { c.fillStyle = r; c.fill(); };
 const daire = (c, x, y, r, renk) => { c.beginPath(); c.arc(x, y, r, 0, TAU); dolu(c, renk); };
@@ -139,6 +139,12 @@ const TAKI = {
     yol(c, 'M-79 -6 Q0 14 79 -6 L80 3 Q0 25 -80 3 Z', b('#e2384f'));
     if (onde <= 0) return;
     c.translate(kx, 16); c.rotate(sal * 2.5); daire(c, 0, 6, 11, b('#f5b62a')); daire(c, -3, 2, 4, b('#ffe08a')); cizgi(c, 'M-10 7 H10', b('#b97a08'), 2.4); daire(c, 0, 11, 2.4, b('#6b4200'));
+  },
+  isimlik(c, { b, kx, onde, sal, harf }) { // sahibinin baş harfi
+    yol(c, 'M-79 -6 Q0 14 79 -6 L80 3 Q0 25 -80 3 Z', b('#2b7fc4'));
+    if (onde <= 0) return;
+    c.translate(kx, 15); c.scale(Math.max(0.2, onde), 1); c.rotate(sal * 1.8); daire(c, 0, 13, 16, b('#d9982a')); daire(c, 0, 13, 13.4, b('#ffd46b')); daire(c, 0, -3, 3.4, b('#d9982a'));
+    c.fillStyle = b('#5a3200'); c.font = '700 20px "National Park", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(harf || '♥', 0, 14);
   },
   kravat(c, { b, kx, onde, sal }) {
     if (onde < 0.1) return;

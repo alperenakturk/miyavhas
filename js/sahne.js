@@ -2,7 +2,7 @@
 // Her oda iki katman: `uzak` (kendi ışığı olan gökyüzü/manzara) ve `oda` (duvar, masa, eşya; tam aydınlıkta boyanır).
 // Karede: uzak → oda × ortam ışığı → oda × lambanın rengi (ekleyerek, kediden uzaklaştıkça söner).
 // Böylece kedinin rengi değişince ya da kedi yer değiştirince odanın aydınlanması gerçekten değişir.
-import { sinirla, karis, aralik, renkKar, renkCoz, css, tohumlu, TAU } from './araclar.js';
+import { sinirla, karis, aralik, renkKar, renkCoz, css, tohumlu, TAU } from './araclar.js?v=dd7ff5aa';
 
 const tuval = (w, h) => { const k = document.createElement('canvas'); k.width = Math.max(1, w | 0); k.height = Math.max(1, h | 0); return k; };
 const dolu = (c, r) => { c.fillStyle = r; c.fill(); };
@@ -32,8 +32,7 @@ function masa(c, S, ust, on, damar) {
   c.fillStyle = dikey(c, S.masa, S.on, ust[0], ust[1]); c.fillRect(0, S.masa, S.W, S.on - S.masa);
   const r = tohumlu(11); c.lineWidth = 1.2;
   for (let i = 0; i < 15; i++) { const y = karis(S.masa + 5, S.on - 3, (i + r() * 0.6) / 15), x = r() * S.W, u = 60 + r() * 190; c.strokeStyle = damar; c.beginPath(); c.moveTo(x - u, y); c.quadraticCurveTo(x, y + r() * 5 - 2, x + u, y); c.stroke(); }
-  c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(0, S.on, S.W, 2);
-  c.fillStyle = dikey(c, S.on + 2, S.H, on[0], on[1]); c.fillRect(0, S.on + 2, S.W, S.H - S.on);
+  c.fillStyle = dikey(c, S.on, S.H, on[0], on[1]); c.fillRect(0, S.on - 1, S.W, S.H - S.on + 2); c.fillStyle = 'rgba(255,240,220,.14)'; c.fillRect(0, S.on, S.W, 2);
   c.fillStyle = dikey(c, S.on + 2, S.on + 22, 'rgba(20,8,30,.38)', 'rgba(20,8,30,0)'); c.fillRect(0, S.on + 2, S.W, 20);
 }
 function golge(c, x, y, w, h = 5) { oval(c, x, y, w, h, 'rgba(25,12,40,.3)'); }

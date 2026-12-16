@@ -1,0 +1,1 @@
+{ "name": "Otistik Pamuk", "short_name": "Otistik Pamuk", "lang": "tr", "start_url": "./", "scope": "./", "display": "browser", "background_color": "#15123a", "theme_color": "#15123a", "icons": [{ "src": "resim/simge.png", "sizes": "512x512", "type": "image/png" }] }

@@ -1,6 +1,6 @@
 // Mini oyunlar. Her oyun bir fabrika: (o) => ({ basla, guncelle(dt), arka(c), on(c), bas(x,y), surukle(x,y), birak() }).
 // o = oyun kabuğu (app.js): S ölçüler · kedi · parca · ses(ad) · puan(n, x, y, renk) · can(n) · sarsinti(n) · laf(kategori) · bitir() · sure
-import { sinirla, karis, aralik, sec, TAU, Yay, yumusak, css, tohumlu } from './araclar.js';
+import { sinirla, karis, aralik, sec, TAU, Yay, yumusak, css, tohumlu } from './araclar.js?v=dd7ff5aa';
 
 const dolu = (c, r) => { c.fillStyle = r; c.fill(); };
 const daire = (c, x, y, r, renk) => { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); dolu(c, renk); };
@@ -97,7 +97,7 @@ function itme(o) {
         esya.v += ((temas ? 118 / esya.e.a : 0) - esya.v) * Math.min(1, dt * 9); esya.x += esya.v * dt; esya.egik = Math.sin(esya.t * 30) * Math.min(0.05, esya.v * 0.0006);
         if (esya.v > 12 && (surt -= dt) < 0) { surt = 0.11; o.ses('surt'); if (ins.d === 'suphe') riskli = true; }
         if (goruyor && temas && esya.v > 14) {
-          itiyor = false; ceza = 1.5; kombo = 0; o.can(-1); o.ses('can'); kedi.yuz('korku'); kedi.seker(0.35); ins.t = 1.5; ins.egil.v = -9; parca.yazi(sec(['HEY!', 'Pamuk!', 'Gördüm!']), kx + G * 0.31, raf.y - 300 * s - 30, { b: 30, renk: '#ff8f9f' }); esya.x = Math.max(kx + 80 * s + esya.e.w * 0.62 + 12, esya.x - 46);
+          itiyor = false; ceza = 1.5; kombo = 0; o.can(-1); o.ses('can'); kedi.yuz('korku'); kedi.seker(0.35); ins.t = 1.5; ins.egil.v = -9; parca.yazi(sec(['HEY!', 'Otistik Pamuk!', 'Gördüm!']), kx + G * 0.31, raf.y - 300 * s - 30, { b: 30, renk: '#ff8f9f' }); esya.x = Math.max(kx + 80 * s + esya.e.w * 0.62 + 12, esya.x - 46);
         } else if (esya.x > raf.x1) { dusen.push({ ...esya, y: raf.y, vy: 0, vx: esya.v * 0.8 + 20, don: 0 }); esya = null; kedi.yuz('mutlu'); o.ses('vjj'); ceza = 0.55; itiyor = false; }
       } else if (ceza < 0 && !dusen.some((d) => d.y < yer - 40)) yeniEsya();
       for (const d of dusen) {
@@ -236,8 +236,8 @@ function hafiza(o) {
 export const FABRIKA = { lazer, itme, yagmur, ruya, hafiza };
 export const ANLATIM = {
   lazer: ['Işığı kedinin burnunun dibinde gezdir.', 'Zıplayınca son anda kaçır: ne kadar yakınsa o kadar iyi.'],
-  itme: ['Basılı tut: Pamuk eşyayı iter.', 'İnsan dönerse hemen bırak. Sen hiçbir şey yapmadın.'],
+  itme: ['Basılı tut: Otistik Pamuk eşyayı iter.', 'İnsan dönerse hemen bırak. Sen hiçbir şey yapmadın.'],
   yagmur: ['Parmağını kaydır, balıkları kafanla yakala.', 'Salatalığa dikkat. Kediler salatalıktan korkar, sebebini kimse bilmiyor.'],
   ruya: ['Basılı tut: yüksel. Bırak: süzül.', 'Yıldızları topla. Kaşıklardan ve vergi zarflarından uzak dur.'],
-  hafiza: ['Pamuk’un yaktığı ışıkları izle.', 'Aynı sırayla sen de bas. Her turda bir ışık eklenir.'],
+  hafiza: ['Otistik Pamuk’un yaktığı ışıkları izle.', 'Aynı sırayla sen de bas. Her turda bir ışık eklenir.'],
 };

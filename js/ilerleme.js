@@ -27,6 +27,7 @@ export const ESYALAR = [
   { id: 'biyik', tur: 'yuz', ad: 'Bıyık', fiyat: 45 },
   { id: 'kalpgoz', tur: 'yuz', ad: 'Kalp gözlük', fiyat: 80 },
   { id: 'monokl', tur: 'yuz', ad: 'Monokl', fiyat: 120, seviye: 4 },
+  { id: 'isimlik', tur: 'boyun', ad: 'Künyen', fiyat: 0 },
   { id: 'papyon', tur: 'boyun', ad: 'Papyon', fiyat: 30 },
   { id: 'atki', tur: 'boyun', ad: 'Atkı', fiyat: 55 },
   { id: 'can', tur: 'boyun', ad: 'Çan', fiyat: 75 },
@@ -40,7 +41,14 @@ export const ESYALAR = [
   { id: 'tokyo', tur: 'zemin', ad: 'Tokyo', fiyat: 180, seviye: 3 },
   { id: 'deniz', tur: 'zemin', ad: 'Deniz dibi', fiyat: 220, seviye: 4 },
 ];
+// Kedinin görünüşü: hepsi baştan açık, fiyatsız.
+export const DESENLER = [['sade', 'Sade'], ['cizgi', 'Çizgili'], ['leke', 'Lekeli'], ['ucrenk', 'Üç renk'], ['cil', 'Çilli']];
+export const GOZLER = [['#231b33', 'Siyah'], ['#2f7fd6', 'Mavi'], ['#2f9e5b', 'Yeşil'], ['#c9821c', 'Bal'], ['#8a4fd0', 'Mor']];
+const listede = (l, x) => (l.some(([id]) => id === x) ? x : l[0][0]);
 const esyaBul = (id) => ESYALAR.find((e) => e.id === id);
+
+// Birlikte yapılan ilk şeyler tarihiyle deftere yazılır.
+export const ILKLER = { dokun: 'İlk dokunuş', oksa: 'İlk okşama', saril: 'İlk sarılma', mama: 'İlk mama', uyku: 'İlk uyku', oyun: 'İlk oyun', foto: 'İlk fotoğraf', sinek: 'İlk av', dilek: 'İlk dilek', kacis: 'İlk kavga' };
 
 export const OYUNLAR = [
   { id: 'lazer', ad: 'Lazer', bolen: 8 },
@@ -53,7 +61,7 @@ export const OYUNLAR = [
 export const OLAYLAR = ['dokun', 'oksa', 'gidik', 'saril', 'mama', 'uyku', 'oyun', 'giyin', 'kacis', 'foto', 'sinek', 'dilek', 'gobek', 'salla', 'kirilan', 'kacirma'];
 
 export const GOREVLER = {
-  oksa: { ad: 'Pamuk’u 3 kere okşa', olay: 'oksa', hedef: 3 },
+  oksa: { ad: 'Otistik Pamuk’u 3 kere okşa', olay: 'oksa', hedef: 3 },
   gidik: { ad: 'Onu bir kere gıdıkla', olay: 'gidik', hedef: 1 },
   saril: { ad: '2 kere sarıl', olay: 'saril', hedef: 2 },
   mama: { ad: 'Bir öğün mama ver', olay: 'mama', hedef: 1 },
@@ -68,7 +76,7 @@ const GOREV_BALIK = 20, GOREV_XP = 12, HEPSI_BALIK = 35;
 
 const s = (k, o) => k.sayac[o] || 0;
 export const ROZETLER = [
-  { id: 'merhaba', ad: 'Merhaba', ipucu: 'Pamuk’a ilk kez dokun', kosul: (k) => s(k, 'dokun') >= 1 },
+  { id: 'merhaba', ad: 'Merhaba', ipucu: 'Otistik Pamuk’a ilk kez dokun', kosul: (k) => s(k, 'dokun') >= 1 },
   { id: 'mirr', ad: 'Mırr makinesi', ipucu: '25 kere okşa', kosul: (k) => s(k, 'oksa') >= 25 },
   { id: 'kucak', ad: 'Sıcak kucak', ipucu: '15 kere sarıl', kosul: (k) => s(k, 'saril') >= 15 },
   { id: 'tuzak', ad: 'Tuzağa düştü', ipucu: 'Göbeğe dokun. Cesaretin varsa.', kosul: (k) => s(k, 'gobek') >= 1 },
@@ -107,11 +115,24 @@ export function hazirla(h) {
   k.tokluk = sinirla(sayi(k.tokluk, 70), 0, 100);
   k.mutluluk = sinirla(sayi(k.mutluluk, 70), 0, 100);
   k.sarj = sinirla(sayi(k.sarj, 100), 0, 100);
-  for (const a of ['esya', 'rekor', 'rozet', 'sayac', 'ayar', 'gunluk']) k[a] = nesne(k[a]);
+  if (!/^(#[0-9a-f]{6}|gokkusagi)$/.test(k.renk)) delete k.renk;
+  k.desen = listede(DESENLER, k.desen); k.goz = listede(GOZLER, k.goz);
+  if (!tarihVar(k.dogum)) delete k.dogum;
+  if (k.tarih !== undefined && Number.isNaN(Date.parse(k.tarih))) delete k.tarih;
+  for (const a of ['ziyaret', 'sonZiyaret', 'zaman', 'no']) if (k[a] !== undefined) k[a] = sayi(k[a]);
+  for (const a of ['esya', 'rekor', 'rozet', 'sayac', 'ayar', 'gunluk', 'ilkler']) k[a] = nesne(k[a]);
   for (const a of ['rekor', 'sayac']) for (const x of Object.keys(k[a])) k[a][x] = sayi(k[a][x]);
   k.ruya = Array.isArray(k.ruya) ? [...new Set(k.ruya)].filter((i) => Number.isInteger(i) && i >= 0 && i < RUYA_SAYISI) : [];
   if (!Array.isArray(nesne(k.gorev).liste)) k.gorev = { gun: '', liste: [] };
   return k;
+}
+
+// 'AA-GG' biçiminde gerçek bir gün mü? (29 Şubat olur)
+const tarihVar = (d) => { const m = /^(\d\d)-(\d\d)$/.exec(d); return !!m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= new Date(2024, +m[1], 0).getDate(); };
+export function dogumGunuMu(k, t) {
+  if (!tarihVar(k.dogum)) return false;
+  const d = new Date(t), [ay, gun] = k.dogum.split('-').map(Number);
+  return d.getMonth() + 1 === ay && d.getDate() === Math.min(gun, new Date(d.getFullYear(), ay, 0).getDate());
 }
 
 export function seviye(xp) {
@@ -185,6 +206,7 @@ function rozetBak(k) {
 // Bir şey oldu: sayaçları, görevleri ve rozetleri işler.
 export function olay(k, ad, n = 1, t = Date.now()) {
   gorevleriYenile(k, t);
+  if (ILKLER[ad] && !k.sayac[ad]) k.ilkler[ad] = gunAnahtari(t);
   k.sayac[ad] = (k.sayac[ad] || 0) + n;
   const gorevler = []; let seviyeAtladi = null, hepsi = false;
   for (const g of k.gorev.liste) {
@@ -216,17 +238,21 @@ export function ruyaGor(k, t) {
 }
 
 // Yedek: telefon tarayıcısı verileri silerse (iPhone 7 gün girilmezse silebilir) geri yüklemek için.
-const YEDEK = ['sahip', 'tarih', 'ziyaret', 'renk', 'zemin', 'giysi', 'balik', 'xp', 'esya', 'rekor', 'rozet', 'sayac', 'ruya', 'gunluk', 'ayar'];
+const YEDEK = ['sahip', 'tarih', 'ziyaret', 'renk', 'zemin', 'giysi', 'balik', 'xp', 'esya', 'rekor', 'rozet', 'sayac', 'ruya', 'gunluk', 'ayar', 'desen', 'goz', 'dogum', 'ilkler', 'gorev', 'defterGun', 'tokluk', 'mutluluk', 'sarj', 'zaman', 'ruyaZaman', 'yilbasi', 'dogumYil'];
 export function yedekYaz(k) {
   const o = {}; YEDEK.forEach((a) => { if (k[a] !== undefined) o[a] = k[a]; });
   return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
+// Yapıştırılan şey kod, link ya da linkin geçtiği bir mesaj olabilir. Mesajlaşma uygulaması kodu satırlara böldüyse birleştirilir.
 export function yedekOku(m) {
+  m = String(m ?? ''); const l = /yedek=([\w\s-]+)/.exec(m)?.[1] ?? m;
+  return yedekCoz(l.trim().split(/\s/)[0]) || yedekCoz(l.replace(/\s+/g, ''));
+}
+function yedekCoz(m) {
   try {
     const h = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
     if (!h || typeof h.sahip !== 'string') return null;
     const o = {}; YEDEK.forEach((a) => { if (h[a] !== undefined) o[a] = h[a]; });
-    if (o.renk !== undefined && !/^(#[0-9a-f]{6}|gokkusagi)$/.test(o.renk)) delete o.renk;
     return hazirla(o);
   } catch { return null; }
 }

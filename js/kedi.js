@@ -1,7 +1,7 @@
 // Silikon kedi: jöle gövde fiziği, yüz ifadeleri ve çizim.
 // Yerel birimler: taban ortası (0,0), yukarısı eksi; kedi ~160 geniş, ~220 uzun.
-import { Yay, sinirla, karis, aralik, renkKar, css, TAU, yumusak } from './araclar.js';
-import { takiCiz } from './aksesuar.js';
+import { Yay, sinirla, karis, aralik, renkKar, css, TAU, yumusak } from './araclar.js?v=dd7ff5aa';
+import { takiCiz } from './aksesuar.js?v=dd7ff5aa';
 
 const BEYAZ = [255, 255, 255], MUREKKEP = '#231b33', PATI = [247, 150, 172];
 
@@ -62,6 +62,7 @@ export class Kedi {
     this.yercekimi = 2500; this.ucuyor = false; this.ziplaIste = null; this.onKon = null;
     // görünüş
     this.renk = [255, 184, 107]; this.ortam = [70, 62, 110]; this.giysi = { bas: 'yok', yuz: 'yok', boyun: 'yok' };
+    this.desen = 'sade'; this.gozRenk = MUREKKEP; this.harf = '';
     this.ifade = 'uykulu'; this.goz = 'uykulu'; this.yeniGoz = null; this.kapak = 1; this.kapakYon = 0; this.kirpma = 2;
     // yaylar
     this.isik = new Yay(0.1, 60, 15);
@@ -278,10 +279,11 @@ export class Kedi {
     g.addColorStop(0.62, css(ara(0.6, 0.98))); g.addColorStop(1, css(renkKar(ara(0.78, 0.9), los, 0.14)));
     c.fillStyle = g; c.fill();
     c.save(); c.clip();
-    for (const [w, a] of [[26, 0.07], [15, 0.1], [7, 0.13]]) { c.lineWidth = w; c.strokeStyle = css(kenar, a); this.yol(c); c.stroke(); } // malzeme kalınlığı
+    for (const [w, a] of [[34, 0.026], [28, 0.03], [22, 0.035], [17, 0.04], [12, 0.045], [8, 0.05], [4, 0.07]]) { c.lineWidth = w; c.strokeStyle = css(kenar, a); this.yol(c); c.stroke(); } // malzeme kalınlığı
     const led = c.createRadialGradient(0, -6, 2, 0, -6, 62);
     led.addColorStop(0, css(BEYAZ, 0.8 * i)); led.addColorStop(0.5, css(renkKar(R, BEYAZ, 0.5), 0.3 * i)); led.addColorStop(1, css(R, 0));
     c.fillStyle = led; c.fillRect(-80, -70, 160, 70);
+    this.desenCiz(c, kenar, i);
     // yumuşak parıltı
     const p = this.donustur(-34, -158);
     c.save(); c.translate(p[0] + this.yuzX.d * 0.2, p[1]); c.rotate(0.32); c.scale(0.62, 1.15);
@@ -308,6 +310,20 @@ export class Kedi {
     c.fillStyle = css(renkKar(los, renkKar(BEYAZ, R, 0.12), sinirla(i, 0, 1) * 0.9));
     c.beginPath(); c.roundRect(-57 * tb, -8, 114 * tb, 9.5, 4.8); c.fill();
     c.fillStyle = css(kenar, 0.18); c.fillRect(-52 * tb, -1.5, 104 * tb, 1.6);
+  }
+  // Kürk deseni: silikonun içindeki boya. Gövdeyle birlikte ezilir, kedi dönünce onunla döner.
+  desenCiz(c, kenar, i) {
+    if (this.desen === 'sade') return;
+    const koyu = css(renkKar(kenar, [92, 52, 40], 0.55), 0.34 + i * 0.1), sicak = css(renkKar(kenar, [226, 120, 48], 0.7), 0.5);
+    const leke = (x, y, a, b, d, renk) => { const [px, py, k] = this.yuzde(x, y); if (k <= 0.08) return; c.fillStyle = renk; c.beginPath(); c.ellipse(px, py, a * Math.max(0.35, k), b, d, 0, TAU); c.fill(); };
+    const serit = (n, w) => { const l = n.map(([x, y]) => this.yuzde(x, y)); if (l.every((p) => p[2] <= 0.02)) return; c.strokeStyle = koyu; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(l[0][0], l[0][1]); c.quadraticCurveTo(l[1][0], l[1][1], l[2][0], l[2][1]); c.stroke(); };
+    if (this.desen === 'cizgi') {
+      serit([[0, -190], [0, -178], [0, -160]], 7); for (const y of [-1, 1]) { serit([[y * 15, -188], [y * 16, -176], [y * 13, -163]], 6); for (const [h, u] of [[-96, 50], [-74, 46], [-52, 48], [-30, 54]]) serit([[y * 79, h - 7], [y * 66, h - 3], [y * u, h + 2]], 7.5); }
+    } else if (this.desen === 'leke') {
+      leke(31, -134, 25, 27, 0.2, koyu); leke(-62, -62, 24, 30, 0.3, koyu); leke(40, -30, 21, 16, -0.3, koyu); leke(-40, -200, 20, 17, 0, koyu);
+    } else if (this.desen === 'ucrenk') {
+      leke(-42, -186, 35, 34, 0.35, sicak); leke(44, -190, 32, 32, -0.35, koyu); leke(64, -72, 27, 33, -0.2, sicak); leke(-58, -40, 28, 30, 0.25, koyu);
+    } else for (const [x, y, b] of [[-52, -119, 2.4], [-44, -122, 2], [-36, -118, 2.2], [52, -119, 2.4], [44, -122, 2], [36, -118, 2.2], [-8, -172, 2.4], [6, -178, 2], [15, -169, 2.2], [-58, -70, 3], [-44, -56, 2.4], [60, -62, 3], [46, -80, 2.4], [28, -44, 2.6], [-26, -38, 2.6]]) leke(x, y, b, b, 0, css(renkKar(kenar, [92, 52, 40], 0.6), 0.7));
   }
   // Sırtı: lambanın düğmesi ve şarj girişi (kuyruk yok; bu konuyu konuşmak istemiyor)
   arkaCiz(c) {
@@ -347,6 +363,7 @@ export class Kedi {
     c.fillStyle = MUREKKEP; c.strokeStyle = MUREKKEP; c.lineWidth = 3.3;
     const top = (r, ust = 1) => {
       c.save(); c.translate(gx, gy); c.scale(1, Math.max(0.1, ac * ust)); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
+      if (this.gozRenk !== MUREKKEP) { c.fillStyle = this.gozRenk; c.beginPath(); c.arc(0, 0, r * 0.84, 0, TAU); c.fill(); c.fillStyle = MUREKKEP; c.beginPath(); c.ellipse(0, 0, r * 0.4, r * 0.56, 0, 0, TAU); c.fill(); }
       if (ac * ust > 0.35) {
         c.fillStyle = '#fff'; c.beginPath(); c.arc(r * 0.32, -r * 0.36, r * 0.32, 0, TAU); c.fill();
         c.beginPath(); c.arc(-r * 0.34, r * 0.36, r * 0.15, 0, TAU); c.fill();
@@ -403,7 +420,7 @@ export class Kedi {
     const { bas, yuz, boyun } = this.giysi, yon = this.yon.d, onde = Math.cos(yon), b = this.boya, t = this.t, sal = this.sapkaA.d;
     if (boyun !== 'yok') {
       const p = this.yuzde(0, -84), q = this.donustur(0, -84);
-      c.save(); c.translate(q[0], p[1]); takiCiz(c, boyun, { b, t, sal, onde, kx: p[0] - q[0] }); c.restore();
+      c.save(); c.translate(q[0], p[1]); takiCiz(c, boyun, { b, t, sal, onde, kx: p[0] - q[0], harf: this.harf }); c.restore();
     }
     if (yuz !== 'yok' && onde > 0.05) {
       const p = this.yuzde(0, -124);

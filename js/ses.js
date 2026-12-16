@@ -1,6 +1,6 @@
 // Ses motoru: konuşma (ses/*.mp3 varsa o, yoksa "kedi dili"), efektler ve müzik kutusu.
 // Tüm sesler Web Audio ile çalınır: iOS'ta ilk dokunuşta açılır, sonra gecikmesiz çalar.
-import { aralik, sec, sinirla } from './araclar.js';
+import { aralik, sec, sinirla } from './araclar.js?v=dd7ff5aa';
 
 // Kedi dili: her ünlü için iki tını frekansı (formant)
 const UNLU = { a: [850, 1450], e: [620, 2050], ı: [440, 1500], i: [340, 2600], o: [520, 980], ö: [460, 1650], u: [380, 860], ü: [330, 2050], â: [850, 1600], î: [340, 2600], ō: [520, 980] };
@@ -8,7 +8,7 @@ const UNLU = { a: [850, 1450], e: [620, 2050], ı: [440, 1500], i: [340, 2600], 
 const DIZI = { oda: [0, 3, 5, 7, 10], yildiz: [0, 2, 7, 9, 14], kar: [0, 4, 7, 11, 14], disko: [0, 3, 5, 6, 10], bulut: [0, 2, 4, 7, 9], mutfak: [0, 2, 4, 7, 9], tokyo: [0, 1, 5, 7, 8], deniz: [0, 2, 3, 7, 10] };
 
 export const Ses = (() => {
-  let ctx = null, ana = null, sfx = null, muzikG = null, yanki = null, gurultu = null;
+  let ctx = null, ana = null, sfx = null, muzikG = null, yanki = null, gurultu = null, konusG = null, olcer = null, olcum = null;
   let konusma = null, konusNo = 0, mirr = null, mirrNo = 0, sonHece = 0;
   const ayar = { ses: true, muzik: true };
   const tampon = new Map();
@@ -24,13 +24,14 @@ export const Ses = (() => {
       muzikG = ctx.createGain(); muzikG.gain.value = 0; muzikG.connect(k);
       yanki = ctx.createDelay(1); yanki.delayTime.value = 0.36; const g = ctx.createGain(); g.gain.value = 0.34; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1800;
       yanki.connect(f).connect(g).connect(yanki); g.connect(muzikG);
+      konusG = ctx.createGain(); konusG.connect(ana); olcer = ctx.createAnalyser(); olcer.fftSize = 512; olcum = new Uint8Array(olcer.fftSize); konusG.connect(olcer); // ağız, sesin o anki gücüyle oynar
       ayarla(ayar);
     }
-    if (ctx.state !== 'running') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
     const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ana); s.start(0);
   }
-  const devam = () => { if (ctx && ctx.state !== 'running') ctx.resume(); };
-  const uyu = () => { if (ctx && ctx.state === 'running') ctx.suspend(); };
+  const devam = () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); };
+  const uyu = () => { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); };
   function ayarla(a) {
     Object.assign(ayar, a);
     if (!ctx) return;
@@ -39,32 +40,37 @@ export const Ses = (() => {
   }
 
   // ---------- dosyalar ----------
+  // `ham`: inmiş mp3'ler (küçük, hepsi durur) · `tampon`: çözülmüş sesler (büyük; yalnızca son kullanılanlar durur, telefonun belleği dolmasın).
+  const ham = new Map(), COZULMUS = 24;
+  function indir(ad) {
+    if (!ham.has(ad)) ham.set(ad, fetch(`ses/${ad}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null).then((ab) => { if (!ab) ham.delete(ad); return ab; })); // inmediyse sonra yeniden denenir
+    return ham.get(ad);
+  }
   function yukle(ad) {
     if (!ctx) return Promise.resolve(null);
-    if (!tampon.has(ad)) {
-      tampon.set(ad, fetch(`ses/${ad}.mp3`)
-        .then((r) => (r.ok ? r.arrayBuffer() : null))
-        .then((ab) => (ab ? new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)) : null))
-        .catch(() => null)
-        .then((buf) => { if (!buf) tampon.delete(ad); return buf; })); // inmediyse sonra yeniden denenir
-    }
-    return tampon.get(ad);
+    let p = tampon.get(ad);
+    if (p) tampon.delete(ad); // en sona alınır: en son kullanılan
+    else p = indir(ad).then((ab) => (ab ? new Promise((res, rej) => ctx.decodeAudioData(ab.slice(0), res, rej)) : null)).catch(() => null).then((buf) => { if (!buf) tampon.delete(ad); return buf; });
+    tampon.set(ad, p);
+    if (tampon.size > COZULMUS) tampon.delete(tampon.keys().next().value);
+    return p;
   }
-  // Sesleri sırayla tarayıcının önbelleğine indirir (ses motoru açılmadan da çalışır).
+  // Sesleri ikişer ikişer indirir (ses motoru açılmadan da çalışır).
   async function onceden(adlar) {
     if (navigator.connection?.saveData) return;
-    for (const ad of adlar) try { await (await fetch(`ses/${ad}.mp3`)).arrayBuffer(); } catch {}
+    const l = [...adlar], kol = async () => { while (l.length) await indir(l.shift()); };
+    await Promise.all([kol(), kol()]);
   }
-  function cal(buf, { dongu = false, ses = 1, hiz = 1, yumusak = false } = {}) {
+  function cal(buf, { dongu = false, ses = 1, hiz = 1, yumusak = false, hedef = ana } = {}) {
     const s = ctx.createBufferSource(); s.buffer = buf; s.loop = dongu; s.playbackRate.value = hiz;
     const g = ctx.createGain(); g.gain.value = ses;
     if (yumusak) { // tiz cızırtıyı keser, sesi yavaşça açar
       const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2600; s.connect(f).connect(g);
       g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.linearRampToValueAtTime(ses, ctx.currentTime + 0.06);
     } else s.connect(g);
-    g.connect(ana); s.start();
+    g.connect(hedef); const bas = ctx.currentTime; s.start();
     const bitti = new Promise((r) => { s.onended = r; });
-    return { bitti, dur() { try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.04); s.stop(ctx.currentTime + 0.2); } catch {} } };
+    return { bitti, sure: buf.duration, an: () => ctx.currentTime - bas - (ctx.outputLatency || 0), dur() { try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.04); s.stop(ctx.currentTime + 0.2); } catch {} } };
   }
 
   // ---------- yapay sesler ----------
@@ -160,15 +166,18 @@ export const Ses = (() => {
   // ---------- konuşma ----------
   function konusmaDur() { konusNo++; if (konusma) konusma.dur(); konusma = null; }
   // Kayıtlı ses varsa çalar ve bitişini bekler; yoksa null döner (o zaman heceler konuşur).
-  // Ses `sure` ms içinde inmezse de null döner ve sonradan çalmaz (hecelerle üst üste binmesin).
-  async function konus(ad, sure = 1500) {
+  // Ses `sure` ms içinde inmezse ya da telefon sesi açmadıysa da null döner ve sonradan çalmaz (hecelerle üst üste binmesin).
+  async function konus(ad, sure = 3500) {
     konusmaDur();
     if (!ctx || !ayar.ses) return null;
     const no = konusNo, buf = await Promise.race([yukle(ad), new Promise((r) => setTimeout(r, sure, null))]);
     if (!buf || no !== konusNo) return null;
+    if (ctx.state !== 'running') { devam(); for (let i = 0; i < 12 && ctx.state !== 'running'; i++) await new Promise((r) => setTimeout(r, 50)); if (ctx.state !== 'running' || no !== konusNo) return null; }
     kediSes?.dur(); kediSes = null;
-    const bu = konusma = cal(buf); bu.bitti.then(() => { if (konusma === bu) konusma = null; }); return bu;
+    const bu = konusma = cal(buf, { hedef: konusG }); bu.bitti.then(() => { if (konusma === bu) konusma = null; }); return bu;
   }
+  // Konuşmanın o anki gücü (0-1)
+  function guc() { if (!konusma || !olcer) return 0; olcer.getByteTimeDomainData(olcum); let t = 0; for (const v of olcum) t += (v - 128) ** 2; return sinirla(Math.sqrt(t / olcum.length) / 26, 0, 1); }
   function hece(harf, oran, soru) {
     if (!ctx || !ayar.ses || ctx.state !== 'running') return false;
     const u = UNLU[harf]; if (!u || ctx.currentTime - sonHece < 0.07) return !!u;
@@ -197,5 +206,5 @@ export const Ses = (() => {
   setInterval(muzikAdim, 160);
   const muzikOda = (id, hiz = 1) => { oda = id; tempo = hiz; };
 
-  return { ac, devam, uyu, yukle, onceden, efekt, mirrBasla, mirrDur, konus, konusmaDur, hece, ayarla, muzikOda };
+  return { ac, devam, uyu, yukle, onceden, efekt, mirrBasla, mirrDur, konus, konusmaDur, guc, hece, ayarla, muzikOda };
 })();

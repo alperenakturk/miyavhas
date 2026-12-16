@@ -47,6 +47,29 @@ def isler(veri):
     return out
 
 
+def oyun_isleri(veri):
+    """oyun.json'dan gelen cümleler, rüyalar ve şarkılar."""
+    ek = json.loads((KOK / "oyun.json").read_text(encoding="utf-8"))
+    liste = [(f"{kat}_{i:02d}", m.replace("{kedi}", veri["kedi"])) for kat, l in ek["tepki"].items() for i, m in enumerate(l, 1)]
+    liste += [(f"ruya_{i:02d}", r["metin"]) for i, r in enumerate(ek["ruyalar"], 1)]
+    tonlar = (("ja", "singing softly, sweet melodic lullaby"), ("tr", "singing, same melody, playful"), ("en", "singing, same melody, warm finale"))
+    for s in ek["sarkilar"]:  # üç dilde, tek parça hâlinde söylenir
+        liste.append((f"sarki_{s['id']}", "\n\n".join(f"[{ton}] ♪ " + " ♪\n".join(s[d]) + " ♪" for d, ton in tonlar)))
+    return liste
+
+
+def hepsi():
+    """zaman_uret.py için: bütün sesli metinler, ekranda göründüğü gibi (şarkılarda yönerge ve nota yok)."""
+    veri = json.loads((KOK / "cumleler.json").read_text(encoding="utf-8"))
+    ek = json.loads((KOK / "oyun.json").read_text(encoding="utf-8"))
+    sarki = {f"sarki_{s['id']}": "\n\n".join("\n".join(s[d]) for d in ("ja", "tr", "en")) for s in ek["sarkilar"]}
+    return isler(veri) + [(ad, sarki.get(ad, m)) for ad, m in oyun_isleri(veri)]
+
+
+def efektler():
+    return list(json.loads((KOK / "cumleler.json").read_text(encoding="utf-8"))["efekt"])
+
+
 def anahtar_al():
     k = os.environ.get("ELEVENLABS_API_KEY")
     if k:
@@ -93,13 +116,7 @@ def main():
     a = p.parse_args()
 
     veri = json.loads((KOK / "cumleler.json").read_text(encoding="utf-8"))
-    liste = isler(veri)
-    if a.oyun:
-        ek = json.loads((KOK / "oyun.json").read_text(encoding="utf-8"))
-        liste = [(f"{kat}_{i:02d}", m.replace("{kedi}", veri["kedi"])) for kat, l in ek["tepki"].items() for i, m in enumerate(l, 1)]
-        liste += [(f"ruya_{i:02d}", r["metin"]) for i, r in enumerate(ek["ruyalar"], 1)]
-        for s in ek["sarkilar"]:  # üç dilde, tek parça hâlinde söylenir
-            liste.append((f"sarki_{s['id']}", "\n\n".join(f"[{ton}] ♪ " + " ♪\n".join(s[d]) + " ♪" for d, ton in (("ja", "singing softly, sweet melodic lullaby"), ("tr", "singing, same melody, playful"), ("en", "singing, same melody, warm finale")))))
+    liste = oyun_isleri(veri) if a.oyun else isler(veri)
     if a.say:
         print(f"{len(liste)} konuşma dosyası, {sum(len(m) for _, m in liste)} karakter; {len(veri['efekt'])} efekt")
         return

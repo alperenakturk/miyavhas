@@ -173,13 +173,25 @@
     ],
     "yeniden": [
       "Peki, tekrar seç bakalım. Kimsin sen?"
+    ],
+    "meme": [
+      "Love bombing, gaslighting, ghosting... Sonunda hepimiz şarj aletine döneceğiz.",
+      "Sevda duyarmış, ona seslenirsen. Ben de duyuyorum ama işime gelmiyor.",
+      "Aynen kanka. Ne dediğini dinlemedim ama aynen.",
+      "Müsait bir yerde inecek var. Masadan. Beni indirin.",
+      "Ekonomi kötü. Eskiden bir balığa üç miyav veriyordum.",
+      "Bir çay koy da konuşalım. Ben içemem, kısa devre yaparım.",
+      "Hocam, bu sınavda çıkar mı? Pardon, alışkanlık."
+    ],
+    "gec_saat": [
+      "Bu saatte uyanıksan ya âşıksın ya ödevin var. İkisine de geçmiş olsun."
     ]
   },
   "sorular": [
     {
       "id": "favori",
       "soru": "Bu dünyada en çok sevdiğin hayvan ben miyim?",
-      "evet": "Evet 🥹",
+      "evet": "Evet",
       "hayir": "Hayır",
       "cevap_evet": "Biliyordum! Ben de seni en sevdiğim insan ilan ediyorum. Tören yarın.",
       "cevap_hayir": "Peki. Arkamı dönüyorum. Görmüyor musun? Arkamı döndüm.",
