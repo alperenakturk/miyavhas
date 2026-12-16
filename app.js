@@ -61,7 +61,7 @@ async function soyle(metin, dosya) {
   const no = ++soyleNo; konusuyor = true; hizliYaz = false; clearTimeout(balonZaman); Ses.konusmaDur();
   const b = $('#balon'), p = $('#balon-metin'), acik = A.el('span', { class: 'var' }), kalan = A.el('span', {}, metin);
   p.replaceChildren(acik, kalan); goster(b, false); void b.offsetWidth; goster(b, true); // balon baştan son boyunda açılır, yazı kaymaz
-  const ses = await Promise.race([Ses.konus(dosya), bekle(250).then(() => null)]);
+  const ses = await Ses.konus(dosya);
   if (no !== soyleNo) return;
   kedi.konus = true;
   for (let i = 1; i <= metin.length; i++) {
@@ -82,6 +82,7 @@ function tepki(kat) { // aynı cümle, hepsi bitmeden tekrar etmez
   if (!torbalar[kat]?.length) torbalar[kat] = [...l.keys()].sort(() => Math.random() - 0.5);
   const i = torbalar[kat].shift(); return soyle(doldur(l[i]), `${kat}_${String(i + 1).padStart(2, '0')}`);
 }
+const sikSesler = () => ['tatli', 'absurt', 'oksa', 'gidik', 'sarilma', 'gobek', 'salla', 'mama', 'sinir1', 'sinir2', 'kacis', 'donus', 'bosta', 'uyu', 'uyan'].flatMap((k) => veri.tepki[k].map((_, i) => `${k}_${String(i + 1).padStart(2, '0')}`));
 function isimli(anahtar, isim = kayit.sahip) {
   const k = veri.isimli[anahtar], m = typeof k === 'string' ? k : k[veri.cinsiyet[isim]] || Object.values(k)[0];
   return soyle(doldur(m, isim), `${anahtar}_${slug(isim)}`);
@@ -429,6 +430,7 @@ async function basla() {
   addEventListener('resize', () => { if (mod === 'oyun' && oyun) { const g = innerWidth !== W; boyutla(); if (g) oyunBitir(); } else boyutla(); });
   [veri, ekstra] = await Promise.all(['cumleler.json', 'oyun.json'].map((u) => fetch(u, { cache: 'no-cache' }).then((r) => r.json()))); Object.assign(veri.tepki, ekstra.tepki);
   veri.isimler.forEach((isim) => $('#isimler').append(A.el('button', { class: 'isim', onclick: () => isimSec(isim) }, isim)));
+  Ses.onceden(kayit.sahip ? [`${vakit()}_${slug(kayit.sahip)}`, ...sikSesler()] : ['giris', ...['onay', 'sahiplendi'].flatMap((k) => veri.isimler.map((x) => `${k}_${slug(x)}`)), ...sikSesler()]);
   A.kagitKur(); girdiKur(); $('#uyandir').addEventListener('click', uyandir); $('#onay-evet').addEventListener('click', onayla);
   $('#onay-hayir').addEventListener('click', () => { secilen = null; goster('#onay', false); goster('#isimler', true); tepki('yeniden'); });
   $('#soru-evet').addEventListener('click', () => soruCevap(true)); $('#soru-hayir').addEventListener('click', () => soruCevap(false));

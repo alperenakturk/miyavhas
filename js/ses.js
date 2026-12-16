@@ -45,9 +45,15 @@ export const Ses = (() => {
       tampon.set(ad, fetch(`ses/${ad}.mp3`)
         .then((r) => (r.ok ? r.arrayBuffer() : null))
         .then((ab) => (ab ? new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)) : null))
-        .catch(() => null));
+        .catch(() => null)
+        .then((buf) => { if (!buf) tampon.delete(ad); return buf; })); // inmediyse sonra yeniden denenir
     }
     return tampon.get(ad);
+  }
+  // Sesleri sırayla tarayıcının önbelleğine indirir (ses motoru açılmadan da çalışır).
+  async function onceden(adlar) {
+    if (navigator.connection?.saveData) return;
+    for (const ad of adlar) try { await (await fetch(`ses/${ad}.mp3`)).arrayBuffer(); } catch {}
   }
   function cal(buf, { dongu = false, ses = 1, hiz = 1 } = {}) {
     const s = ctx.createBufferSource(); s.buffer = buf; s.loop = dongu; s.playbackRate.value = hiz;
@@ -145,10 +151,11 @@ export const Ses = (() => {
   // ---------- konuşma ----------
   function konusmaDur() { konusNo++; if (konusma) konusma.dur(); konusma = null; }
   // Kayıtlı ses varsa çalar ve bitişini bekler; yoksa null döner (o zaman heceler konuşur).
-  async function konus(ad) {
+  // Ses `sure` ms içinde inmezse de null döner ve sonradan çalmaz (hecelerle üst üste binmesin).
+  async function konus(ad, sure = 1500) {
     konusmaDur();
     if (!ctx || !ayar.ses) return null;
-    const no = konusNo, buf = await yukle(ad);
+    const no = konusNo, buf = await Promise.race([yukle(ad), new Promise((r) => setTimeout(r, sure, null))]);
     if (!buf || no !== konusNo) return null;
     konusma = cal(buf); return konusma;
   }
@@ -180,5 +187,5 @@ export const Ses = (() => {
   setInterval(muzikAdim, 160);
   const muzikOda = (id, hiz = 1) => { oda = id; tempo = hiz; };
 
-  return { ac, devam, uyu, yukle, efekt, mirrBasla, mirrDur, konus, konusmaDur, hece, ayarla, muzikOda };
+  return { ac, devam, uyu, yukle, onceden, efekt, mirrBasla, mirrDur, konus, konusmaDur, hece, ayarla, muzikOda };
 })();
