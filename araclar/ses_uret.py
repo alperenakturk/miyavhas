@@ -75,14 +75,14 @@ def istek(yol, anahtar, govde=None, kabul="audio/mpeg"):
 def konus(metin, ses_id, model, anahtar):
     return istek(f"/text-to-speech/{ses_id}?output_format=mp3_44100_128", anahtar, {
         "text": metin, "model_id": model,
-        "voice_settings": {"stability": 0.4, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True},
+        "voice_settings": {"stability": 0.5, "similarity_boost": 0.75},  # sitede onaylanan denemenin ayarları
     })
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--ses", help="ElevenLabs voice_id")
-    p.add_argument("--model", default="eleven_multilingual_v2")
+    p.add_argument("--model", default="eleven_v4")
     p.add_argument("--deneme", help="tek cümle dene -> ses/deneme.mp3")
     p.add_argument("--sadece", nargs="*", help="yalnızca bu dosya adları")
     p.add_argument("--yeniden", action="store_true", help="var olanları da yeniden üret")
