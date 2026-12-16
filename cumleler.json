@@ -1,0 +1,34 @@
+{
+  "kedi": "Otistik Pamuk",
+  "isimler": ["Bora", "Ertuğrul", "Nevin", "Feyza", "Tecem", "Nehir", "Mert"],
+  "giris": "Miyav! Uyandırdın beni. Ben {kedi}. Şimdi söyle bakalım, beni kim sahiplendi?",
+  "isimli": {
+    "onay": "Emin misin {isim}? Bir kere seçtin mi, ömür boyu benimsin. İade yok.",
+    "sahiplendi": "Tamam {isim}, artık resmen benim insanımsın. Mama saatlerimi unutma.",
+    "sabah": "Günaydın {isim}! Kahveni içmeden bana dokunma, ben de içmedim.",
+    "ogle": "Selam {isim}. Bütün gün nerelerdeydin? Ben burada ışık saçıyordum.",
+    "aksam": "İyi akşamlar {isim}! Bugün nasıldı? Anlat, dinliyorum. Ama kısa tut.",
+    "gece": "{isim}, saat kaç farkında mısın? Yat artık, ben ışığını yakarım."
+  },
+  "genel": [
+    "Bana bir kez daha dokunursan mırlamaya başlarım, haberin olsun.",
+    "Tüylerim silikondan ama kalbim gerçek. Çoğunlukla.",
+    "Mezatta beni sen kazandın. Yani aslında ben seni kazandım.",
+    "Bugün su içtin mi? Ben içmedim, ben lambayım.",
+    "Telefonla bu kadar uğraşacağına biraz da benimle uğraş.",
+    "Kafama dokun, rengim değişsin. Bak, sihir.",
+    "Gece korkarsan beni yak. Gündüz korkarsan, onu sonra konuşuruz.",
+    "Dokuz canım var, sekizini senin uykusuzluğun yedi.",
+    "Hayal kırıklığına uğratmak istemem ama fare yakalayamıyorum.",
+    "Mırr. Tamam, şimdilik affettim.",
+    "Biraz daha sev, sonra rahat bırak. Kedi kuralları.",
+    "Bugün güzel görünüyorsun. Benim kadar değil ama yine de.",
+    "Şarjım bitince huysuzlanırım, bilmiş ol.",
+    "Bir daha dokunduğunda yeni bir şey söyleyeceğim. Belki.",
+    "Bir şey itiraf edeyim mi? Seni sevdim."
+  ],
+  "efekt": {
+    "miyav": "a single short cute playful cat meow",
+    "mirr": "a small cat purring softly and contentedly"
+  }
+}
