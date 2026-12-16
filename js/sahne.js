@@ -2,7 +2,7 @@
 // Her oda iki katman: `uzak` (kendi ışığı olan gökyüzü/manzara) ve `oda` (duvar, masa, eşya; tam aydınlıkta boyanır).
 // Karede: uzak → oda × ortam ışığı → oda × lambanın rengi (ekleyerek, kediden uzaklaştıkça söner).
 // Böylece kedinin rengi değişince ya da kedi yer değiştirince odanın aydınlanması gerçekten değişir.
-import { sinirla, karis, aralik, renkKar, renkCoz, css, tohumlu, TAU } from './araclar.js?v=dd7ff5aa';
+import { sinirla, karis, aralik, renkKar, renkCoz, css, tohumlu, TAU } from './araclar.js?v=7ddfc658';
 
 const tuval = (w, h) => { const k = document.createElement('canvas'); k.width = Math.max(1, w | 0); k.height = Math.max(1, h | 0); return k; };
 const dolu = (c, r) => { c.fillStyle = r; c.fill(); };

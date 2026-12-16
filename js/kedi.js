@@ -1,7 +1,7 @@
 // Silikon kedi: jöle gövde fiziği, yüz ifadeleri ve çizim.
 // Yerel birimler: taban ortası (0,0), yukarısı eksi; kedi ~160 geniş, ~220 uzun.
-import { Yay, sinirla, karis, aralik, renkKar, css, TAU, yumusak } from './araclar.js?v=dd7ff5aa';
-import { takiCiz } from './aksesuar.js?v=dd7ff5aa';
+import { Yay, sinirla, karis, aralik, renkKar, css, TAU, yumusak } from './araclar.js?v=7ddfc658';
+import { takiCiz } from './aksesuar.js?v=7ddfc658';
 
 const BEYAZ = [255, 255, 255], MUREKKEP = '#231b33', PATI = [247, 150, 172];
 

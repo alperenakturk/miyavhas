@@ -1,6 +1,6 @@
 // Ses motoru: konuşma (ses/*.mp3 varsa o, yoksa "kedi dili"), efektler ve müzik kutusu.
 // Tüm sesler Web Audio ile çalınır: iOS'ta ilk dokunuşta açılır, sonra gecikmesiz çalar.
-import { aralik, sec, sinirla } from './araclar.js?v=dd7ff5aa';
+import { aralik, sec, sinirla } from './araclar.js?v=7ddfc658';
 
 // Kedi dili: her ünlü için iki tını frekansı (formant)
 const UNLU = { a: [850, 1450], e: [620, 2050], ı: [440, 1500], i: [340, 2600], o: [520, 980], ö: [460, 1650], u: [380, 860], ü: [330, 2050], â: [850, 1600], î: [340, 2600], ō: [520, 980] };

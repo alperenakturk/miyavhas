@@ -87,8 +87,10 @@ test('oyun sonucu: rekor, balık, sıfır puan', () => {
   const k = yeni(); const o = I.OYUNLAR[0].id;
   const a = I.oyunBitti(k, o, 50, ogle); assert.ok(a.rekor); assert.ok(a.balik > 0);
   assert.ok(!I.oyunBitti(k, o, 20, ogle).rekor); assert.equal(k.rekor[o], 50);
-  const b = I.oyunBitti(k, o, 0, ogle); assert.ok(b.balik >= 0); assert.ok(I.oyunBitti(k, o, 1e9, ogle).balik <= I.BALIK_TAVAN);
+  const once = JSON.stringify(k), b = I.oyunBitti(k, o, 0, ogle); assert.equal(b.balik, 0); assert.equal(JSON.stringify(k), once); // aç-kapa hiçbir şey kazandırmaz
+  assert.ok(I.oyunBitti(k, o, 1e9, ogle).balik <= I.BALIK_TAVAN);
 });
+test('lazer oyuncaktır: oyun listesinde ve rozetlerde yok', () => { assert.ok(!I.OYUNLAR.some((o) => o.id === 'lazer')); assert.ok(!I.ROZETLER.some((r) => r.id === 'lazer')); });
 test('rüya: hepsi sırayla, tekrar etmeden; bekleme süresi var', () => {
   const k = yeni(); let t = ogle; const g = [];
   for (let i = 0; i < I.RUYA_SAYISI; i++) { g.push(I.ruyaGor(k, t)); assert.equal(I.ruyaGor(k, t + 1000), null); t += GUN; }

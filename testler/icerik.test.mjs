@@ -13,7 +13,6 @@ for (const [a, k] of Object.entries(veri.isimli)) for (const i of veri.isimler) 
 for (const t of [veri.tepki, ek.tepki]) for (const [k, l] of Object.entries(t)) l.forEach((m, i) => koy(`${k}_${String(i + 1).padStart(2, '0')}`, m));
 for (const s of veri.sorular) { koy(`soru_${s.id}`, s.soru); koy(`soru_${s.id}_evet`, s.cevap_evet); koy(`soru_${s.id}_hayir`, s.cevap_hayir); }
 ek.ruyalar.forEach((r, i) => koy(`ruya_${String(i + 1).padStart(2, '0')}`, r.metin));
-for (const s of ek.sarkilar) koy(`sarki_${s.id}`, [s.ja, s.tr, s.en].map((l) => l.join('\n')).join('\n\n'));
 
 test('her cümlenin sesi var, boş değil', () => {
   for (const ad of [...metinler.keys(), ...Object.keys(veri.efekt)]) { const u = new URL(`ses/${ad}.mp3`, kok); assert.ok(existsSync(u), `ses yok: ${ad}`); assert.ok(statSync(u).size > 4000, `ses çok kısa: ${ad}`); }

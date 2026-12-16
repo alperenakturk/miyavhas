@@ -1,10 +1,10 @@
 // Ekran arayüzü: üst bilgi, bildirimler ve alttan açılan kâğıtlar (oyna, dolap, defter, ayarlar, sonuç).
 // Oyunun kendisini bilmez; yapılacak işleri `isler` ile app.js'ten alır.
-import * as I from './ilerleme.js?v=dd7ff5aa';
-import { Kedi } from './kedi.js?v=dd7ff5aa';
-import { odaResmi } from './sahne.js?v=dd7ff5aa';
-import { renkCoz, TAU } from './araclar.js?v=dd7ff5aa';
-import { ANLATIM } from './oyunlar.js?v=dd7ff5aa';
+import * as I from './ilerleme.js?v=7ddfc658';
+import { Kedi } from './kedi.js?v=7ddfc658';
+import { odaResmi } from './sahne.js?v=7ddfc658';
+import { renkCoz, TAU } from './araclar.js?v=7ddfc658';
+import { ANLATIM } from './oyunlar.js?v=7ddfc658';
 
 export const $ = (s) => document.querySelector(s);
 export const goster = (el, acik = true) => (typeof el === 'string' ? $(el) : el).classList.toggle('gizli', !acik);
@@ -92,7 +92,8 @@ function oyunResmi(id) {
 
 // ---------- kâğıtların içerikleri ----------
 export function oynaKagidi(k, basla) {
-  kagit('Ne oynayalım?', el('div', { class: 'oyunlar' }, ...I.OYUNLAR.map((o) => el('button', { class: 'oyun', onclick: () => basla(o.id) }, oyunResmi(o.id), el('div', {}, el('b', {}, o.ad), el('span', {}, ANLATIM[o.id][0])), k.rekor[o.id] ? el('em', {}, String(k.rekor[o.id]), el('small', {}, 'rekor')) : el('em', {}, el('small', {}, 'yeni'))))));
+  const kart = (id, ad, sag) => el('button', { class: 'oyun', onclick: () => basla(id) }, oyunResmi(id), el('div', {}, el('b', {}, ad), el('span', {}, ANLATIM[id][0])), sag);
+  kagit('Ne oynayalım?', [el('div', { class: 'oyunlar' }, ...I.OYUNLAR.map((o) => kart(o.id, o.ad, k.rekor[o.id] ? el('em', {}, String(k.rekor[o.id]), el('small', {}, 'rekor')) : el('em', {}, el('small', {}, 'yeni'))))), el('h3', {}, 'Oyuncak'), kart('lazer', 'Lazer', null)]);
 }
 export function anlatimKagidi(k, id, basla, vazgec) {
   const o = I.OYUNLAR.find((x) => x.id === id);
@@ -178,13 +179,6 @@ function kodAlani(yukle) { // link ya da kod yapıştırma kutusu
 }
 export function kodKagidi(yukle) { kagit('Başka telefondan taşı', [el('p', { style: 'margin-bottom:12px' }, 'Eski telefonda Ayarlar’ı aç, “Linki kopyala”ya bas ve buraya yapıştır.'), kodAlani(yukle)]); }
 
-// Şarkı sözleri: söylenen satır koyulaşır. Dönen işleve harf sırası verilir (-1: hepsi eşit).
-export function sarkiKagidi(s, kapat) {
-  let yer = 0; const satirlar = [], bolum = [s.ja, s.tr, s.en].map((l) => { const p = el('p', {}, ...l.map((m) => { const e = el('span', {}, m); satirlar.push([yer, e]); yer += m.length + 1; return e; })); yer += 1; return p; }), kutu = el('div', { class: 'sarki soylenen' }, ...bolum);
-  kagit(s.ad, [el('p', { class: 'soluk' }, 'Lamba sürümü. Sözler tamamen Otistik Pamuk’a ait.'), kutu, el('div', { class: 'dugmeler' }, el('button', { class: 'ana-dugme', onclick: kagitKapat }, 'Alkışla'))], { kapat });
-  let son = null;
-  return (i) => { if (i < 0) { kutu.classList.remove('soylenen'); return; } const b = satirlar.findLast?.(([y]) => y <= i) ?? satirlar.filter(([y]) => y <= i).pop(); if (b[1] === son) return; son?.classList.remove('simdi'); son = b[1]; son.classList.add('simdi'); son.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-}
 // Okunan metin: söylenen yer koyu, kalanı soluk.
 let okunan = null;
 export function okumaBitir() { if (!okunan) return; const { p, metin } = okunan; okunan = null; p.textContent = metin; p.closest('.ruya')?.classList.remove('calan'); }

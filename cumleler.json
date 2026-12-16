@@ -227,17 +227,6 @@
       "cevap_hayir": "Cesur bir görüş. Kaşık da öyle düşünüyor. O yüzden konuşmuyoruz.",
       "yuz_evet": "mutlu",
       "yuz_hayir": "saskin"
-    },
-    {
-      "id": "strokes",
-      "soru": "Şey, bu arada Alperen bana arada zorla Strokes şarkıları söyletiyordu. Evet biliyorum, çok kötüydü. Ama istersen sana da söyleyebilirim, ne de olsa ezberimde artık.",
-      "evet": "Söyle",
-      "hayir": "Kalsın",
-      "sarkilar": true,
-      "cevap_evet": "Peki. Sözleri biraz karıştırıyor olabilirim. Mi, mi, mi, miyav!",
-      "cevap_hayir": "Teşekkür ederim. Gerçekten. Boğazım da rahatladı. Boğazım var mı bilmiyorum.",
-      "yuz_evet": "ask",
-      "yuz_hayir": "mutlu"
     }
   ],
   "efekt": {

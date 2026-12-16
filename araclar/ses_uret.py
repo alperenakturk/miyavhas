@@ -48,22 +48,17 @@ def isler(veri):
 
 
 def oyun_isleri(veri):
-    """oyun.json'dan gelen cümleler, rüyalar ve şarkılar."""
+    """oyun.json'dan gelen cümleler ve rüyalar."""
     ek = json.loads((KOK / "oyun.json").read_text(encoding="utf-8"))
     liste = [(f"{kat}_{i:02d}", m.replace("{kedi}", veri["kedi"])) for kat, l in ek["tepki"].items() for i, m in enumerate(l, 1)]
     liste += [(f"ruya_{i:02d}", r["metin"]) for i, r in enumerate(ek["ruyalar"], 1)]
-    tonlar = (("ja", "singing softly, sweet melodic lullaby"), ("tr", "singing, same melody, playful"), ("en", "singing, same melody, warm finale"))
-    for s in ek["sarkilar"]:  # üç dilde, tek parça hâlinde söylenir
-        liste.append((f"sarki_{s['id']}", "\n\n".join(f"[{ton}] ♪ " + " ♪\n".join(s[d]) + " ♪" for d, ton in tonlar)))
     return liste
 
 
 def hepsi():
-    """zaman_uret.py için: bütün sesli metinler, ekranda göründüğü gibi (şarkılarda yönerge ve nota yok)."""
+    """zaman_uret.py için: bütün sesli metinler, ekranda göründüğü gibi."""
     veri = json.loads((KOK / "cumleler.json").read_text(encoding="utf-8"))
-    ek = json.loads((KOK / "oyun.json").read_text(encoding="utf-8"))
-    sarki = {f"sarki_{s['id']}": "\n\n".join("\n".join(s[d]) for d in ("ja", "tr", "en")) for s in ek["sarkilar"]}
-    return isler(veri) + [(ad, sarki.get(ad, m)) for ad, m in oyun_isleri(veri)]
+    return isler(veri) + oyun_isleri(veri)
 
 
 def efektler():

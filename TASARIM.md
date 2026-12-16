@@ -19,6 +19,8 @@ Hiçbir şey oyuncuyu cezalandırmaz: kedi acıkınca söylenir, ölmez, gitmez.
 - Sahip bir kere seçilir ve kilitlenir; isim ve ışık rengi seçili gelmez, ilk açan seçer. Kayıt anahtarı `miyav.v2`; eski kayıt bozulmadan devam eder.
 - Kayıt üç kopya durur (`js/kayit.js`): asıl, önceki sağlam kopya, IndexedDB aynası. Eski sekme yeni kaydın üstüne yazamaz. Taşıma: Ayarlar → link; gelen kayıt sorulmadan yerleşmez, eskisi geri alınabilir.
 - Her cümlenin sesi ve `ses/zaman.json`'da zaman çizelgesi olur; yazı sesin süresine göre akar, test bunu denetler.
+- Kedi sözünü bitirir: konuşurken gelen dokunuş yeni cümle başlatmaz (`app.js` içinde `tepki`). Yalnızca evden kaçış, yeni bir ekran ya da sahibinin seçtiği rüya araya girebilir.
+- Lazer oyun değil oyuncaktır: puan, balık, yakınlık, görev, rozet vermez. Işık sabit durursa kedi sıkılır.
 - Kedinin adı her yerde “Otistik Pamuk”.
 - `#gelistirici` / `#normal` aynı.
 - `cumleler.json` ve ses dosyası adları değişmedi. Yeni cümleler `oyun.json`'da (seslendirme karakter bütçesi bozulmasın diye ayrı).
@@ -33,7 +35,7 @@ Hiçbir şey oyuncuyu cezalandırmaz: kedi acıkınca söylenir, ölmez, gitmez.
 | `js/aksesuar.js` | Şapka, gözlük, boyun |
 | `js/sahne.js` | Odalar, ışık, gökyüzü |
 | `js/parcacik.js` | Kalp, kıvılcım, kırıntı |
-| `js/oyunlar.js` | 5 mini oyun |
+| `js/oyunlar.js` | 4 mini oyun + lazer (oyuncak) |
 | `js/ilerleme.js` | Seviye, balık, görev, rozet, rüya (ekransız, testli) |
 | `js/kayit.js` | Kayıt: kopyalar, sekmeler arası uyum, taşıma |
 | `js/zaman.js` | Yazıyı sese göre ilerletme |

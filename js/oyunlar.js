@@ -1,6 +1,6 @@
 // Mini oyunlar. Her oyun bir fabrika: (o) => ({ basla, guncelle(dt), arka(c), on(c), bas(x,y), surukle(x,y), birak() }).
 // o = oyun kabuğu (app.js): S ölçüler · kedi · parca · ses(ad) · puan(n, x, y, renk) · can(n) · sarsinti(n) · laf(kategori) · bitir() · sure
-import { sinirla, karis, aralik, sec, TAU, Yay, yumusak, css, tohumlu } from './araclar.js?v=dd7ff5aa';
+import { sinirla, karis, aralik, sec, TAU, Yay, yumusak, css, tohumlu } from './araclar.js?v=7ddfc658';
 
 const dolu = (c, r) => { c.fillStyle = r; c.fill(); };
 const daire = (c, x, y, r, renk) => { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); dolu(c, renk); };
@@ -17,36 +17,36 @@ function balikCiz(c, renk, t, b = 1) {
 }
 const BALIK = { mavi: ['#5db8f0', '#3a8fd0'], altin: ['#ffcf3f', '#f09a1a'], turuncu: ['#ff9a5c', '#e8693a'] };
 
-// ---------- 1. Lazer: noktayı kedinin burnunun dibinde tut, yakalatma ----------
+// ---------- Lazer: oyun değil oyuncak. Puan, süre, ödül yok; kedi ışığı kovalar, ışık kıpırdamazsa sıkılır ----------
 function lazer(o) {
-  const { S, kedi } = o, s = kedi.s, n = { x: S.W * 0.5, y: S.zemin - 60 * s };
-  let dur = 'izle', t = 1.4, kombo = 0, gecen = 0, yoruldu = false, iz = [];
-  const ust = S.zemin - 250 * s, alt = S.on - 4;
-  const tasi = (x, y) => { n.x = sinirla(x, 10, S.W - 10); n.y = sinirla(y, ust, alt); };
+  const { S, kedi, parca } = o, s = kedi.s, n = { x: S.W * 0.5, y: S.zemin - 60 * s };
+  let dur = 'izle', t = 1.4, gecen = 0, yoruldu = false, iz = [], ayni = 0, son = { ...n }; // ayni: ışık yerinden oynamadan kaç kere atladı
+  const ust = S.zemin - 250 * s, alt = S.on - 4, bekleme = () => aralik(0.35, 0.9);
+  const tasi = (x, y) => {
+    n.x = sinirla(x, 10, S.W - 10); n.y = sinirla(y, ust, alt);
+    if (Math.hypot(n.x - son.x, n.y - son.y) > 45 * s) { son = { ...n }; ayni = 0; if (dur === 'sikildi') { dur = 'izle'; t = 0.35; kedi.yuz('odak'); } }
+  };
   kedi.onKon = (hiz) => {
     if (dur !== 'ucus') return;
-    o.ses('kon'); o.parca.toz(kedi.x, S.zemin, 8, s); o.sarsinti(hiz / 320);
+    o.ses('kon'); parca.toz(kedi.x, S.zemin, 8, s); o.sarsinti(hiz / 420); ayni++;
     const d = Math.hypot(n.x - kedi.x, (n.y - (S.zemin - 70 * s)) * 0.55);
-    if (d < 64 * s) { // yakaladı
-      kombo = 0; o.puan(5, kedi.x, S.zemin - 250 * s, '#ff9ab4', 'Yakaladı!'); kedi.yuz('mutlu'); o.ses('miyav'); o.parca.patla('yildiz', n.x, n.y, 12, { renkler: ['#ff5f6d', '#ffd166', '#fff'] }); dur = 'keyif'; t = 1; o.laf('lazer_yakala', 0.3);
-      tasi(kedi.x < S.cx ? S.W - 40 : 40, S.zemin - 60 * s);
-    } else if (d < 165 * s) { // kıl payı
-      kombo = Math.min(kombo + 1, 6); o.puan(5 * kombo, n.x, n.y - 24, '#ffe27a', kombo > 1 ? `Kıl payı ×${kombo}` : 'Kıl payı'); o.ses('pop'); kedi.yuz('odak'); dur = 'izle'; t = bekleme();
-    } else { kombo = 0; kedi.yuz('bikkin'); o.parca.yazi('Çok uzak', kedi.x, S.zemin - 245 * s, { b: 18, renk: '#d9d2f0' }); dur = 'izle'; t = bekleme() + 0.3; }
+    if (d < 64 * s) { // patisinin altında
+      kedi.yuz('mutlu'); o.ses('miyav'); parca.yazi('Yakaladı!', kedi.x, S.zemin - 250 * s, { b: 21, renk: '#ff9ab4' }); parca.patla('yildiz', n.x, n.y, 12, { renkler: ['#ff5f6d', '#ffd166', '#fff'] }); dur = 'keyif'; t = 1; o.laf('lazer_yakala', 0.25);
+    } else { dur = 'izle'; t = bekleme(); if (d < 165 * s) { o.ses('pop'); parca.yazi('Kıl payı', n.x, n.y - 24, { b: 18, renk: '#ffe27a' }); } }
+    if (ayni >= 3) { dur = 'sikildi'; kedi.yuz('bikkin'); }
   };
-  const bekleme = () => aralik(0.5, 0.95) * karis(1, 0.55, gecen / 45);
   return {
-    sure: 45, odaTut: true,
     basla() { kedi.yuz('odak'); kedi.takip = true; o.laf('lazer_basla', 1); },
     guncelle(dt) {
-      gecen += dt; t -= dt; kedi.bak(n.x, n.y); iz.unshift([n.x, n.y]); iz.length = Math.min(iz.length, 8);
+      t -= dt; iz.unshift([n.x, n.y]); iz.length = Math.min(iz.length, 8);
+      if (dur === 'sikildi') { kedi.bak(S.cx, S.H); return; } // sana bakar: "oynat şunu"
+      gecen += dt; kedi.bak(n.x, n.y); // gecen: yalnızca koşturduğu süre
       if (dur === 'izle') {
         if (t < 0.4 && kedi.yerde) kedi.egik.v += Math.sin(gecen * 46) * dt * 34; // kıç sallama
         if (t < 0 && kedi.yerde) { const g = aralik(0.85, 1.1), u = (2 * 620 * g) / kedi.yercekimi, hx = sinirla(n.x, 70 * s, S.W - 70 * s); kedi.zipla(g, (hx - kedi.x) / u); dur = 'ucus'; o.ses('hop'); }
-      } else if (dur === 'keyif' && t < 0) { kedi.yuz('odak'); dur = 'izle'; t = bekleme() + 0.2; }
+      } else if (dur === 'keyif' && t < 0) { kedi.yuz('odak'); dur = 'izle'; t = bekleme(); }
       if (gecen > 30 && !yoruldu) { yoruldu = true; o.laf('lazer_yorgun', 1); }
     },
-    bitis() { o.laf('lazer_bitti', 1); },
     on(c) {
       iz.forEach(([x, y], i) => daire(c, x, y, 7 - i * 0.8, `rgba(255,50,70,${0.28 - i * 0.033})`));
       const g = c.createRadialGradient(n.x, n.y, 1, n.x, n.y, 30); g.addColorStop(0, 'rgba(255,70,90,.95)'); g.addColorStop(0.25, 'rgba(255,40,60,.6)'); g.addColorStop(1, 'rgba(255,40,60,0)'); c.fillStyle = g; c.fillRect(n.x - 30, n.y - 30, 60, 60); daire(c, n.x, n.y, 5, '#fff');
@@ -235,7 +235,7 @@ function hafiza(o) {
 
 export const FABRIKA = { lazer, itme, yagmur, ruya, hafiza };
 export const ANLATIM = {
-  lazer: ['Işığı kedinin burnunun dibinde gezdir.', 'Zıplayınca son anda kaçır: ne kadar yakınsa o kadar iyi.'],
+  lazer: ['Parmağını gezdir, ışığı kovalasın. Puan yok, sadece eğlence.'],
   itme: ['Basılı tut: Otistik Pamuk eşyayı iter.', 'İnsan dönerse hemen bırak. Sen hiçbir şey yapmadın.'],
   yagmur: ['Parmağını kaydır, balıkları kafanla yakala.', 'Salatalığa dikkat. Kediler salatalıktan korkar, sebebini kimse bilmiyor.'],
   ruya: ['Basılı tut: yüksel. Bırak: süzül.', 'Yıldızları topla. Kaşıklardan ve vergi zarflarından uzak dur.'],

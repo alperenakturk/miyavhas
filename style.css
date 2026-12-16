@@ -91,10 +91,6 @@ h2, h3, p { margin: 0; }
 .isim { min-height: 50px; padding: 0 22px; border-radius: 25px; font-size: 1.1rem; }
 #onay { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 #soru { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; margin-bottom: 12px; }
-#soru-sarki { display: contents; }
-#soru-sarki.gizli { display: none; }
-#soru-sarki .ana-dugme { font-size: .98rem; min-height: 46px; padding: 0 16px; }
-#soru-sarki:not(.gizli) + .ana-dugme { min-height: 46px; font-size: 1rem; }
 #panel { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 11px; }
 #cubuklar { display: flex; gap: 14px; padding: 0 6px; }
 .cubuk { flex: 1; display: flex; align-items: center; gap: 6px; color: #fff; }
@@ -200,11 +196,6 @@ body.dolapta #haberler { top: max(10px, env(safe-area-inset-top)); }
 button.ruya { display: block; width: 100%; text-align: left; font: inherit; color: inherit; border: 0; cursor: pointer; }
 .ruya.calan { box-shadow: 0 0 0 3px #ffc36b; }
 .ruya small { display: block; margin-top: 4px; color: var(--soluk); }
-.sarki { margin-top: 12px; }
-.sarki p { margin: 0 0 14px; }
-.sarki span { display: block; transition: opacity .25s; }
-.soylenen span { opacity: .45; }
-.soylenen span.simdi { opacity: 1; font-weight: 700; }
 .sonra { opacity: .4; }
 .ilkler p { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; }
 .ilkler span { color: var(--soluk); }

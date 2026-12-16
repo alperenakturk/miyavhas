@@ -1,6 +1,6 @@
 // Takılar. Her biri kendi bağlama noktasında (kafa üstü / göz hizası / boyun) (0,0)'a göre çizilir.
 // b(hex) = ışığa göre karartılmış renk · sal = sallanma açısı · onde = yüz öne dönükse 1 · kx = boynun öndeki orta noktası
-import { TAU } from './araclar.js?v=dd7ff5aa';
+import { TAU } from './araclar.js?v=7ddfc658';
 
 const dolu = (c, r) => { c.fillStyle = r; c.fill(); };
 const daire = (c, x, y, r, renk) => { c.beginPath(); c.arc(x, y, r, 0, TAU); dolu(c, renk); };

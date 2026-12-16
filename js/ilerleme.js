@@ -51,7 +51,6 @@ const esyaBul = (id) => ESYALAR.find((e) => e.id === id);
 export const ILKLER = { dokun: 'İlk dokunuş', oksa: 'İlk okşama', saril: 'İlk sarılma', mama: 'İlk mama', uyku: 'İlk uyku', oyun: 'İlk oyun', foto: 'İlk fotoğraf', sinek: 'İlk av', dilek: 'İlk dilek', kacis: 'İlk kavga' };
 
 export const OYUNLAR = [
-  { id: 'lazer', ad: 'Lazer', bolen: 8 },
   { id: 'itme', ad: 'Masadan itme', bolen: 12 },
   { id: 'yagmur', ad: 'Balık yağmuru', bolen: 2 },
   { id: 'ruya', ad: 'Rüya uçuşu', bolen: 3 },
@@ -90,7 +89,6 @@ export const ROZETLER = [
   { id: 'isik', ad: 'Fil hafızası', ipucu: 'Işık hafızasında 8. tura ulaş', kosul: (k) => (k.rekor.hafiza || 0) >= 8 },
   { id: 'pilot', ad: 'Vergi kaçakçısı', ipucu: 'Rüya uçuşunda 60 puan', kosul: (k) => (k.rekor.ruya || 0) >= 60 },
   { id: 'yagmur', ad: 'Şemsiyesiz', ipucu: 'Balık yağmurunda 60 puan', kosul: (k) => (k.rekor.yagmur || 0) >= 60 },
-  { id: 'lazer', ad: 'Ezeli düşman', ipucu: 'Lazerde 250 puan', kosul: (k) => (k.rekor.lazer || 0) >= 250 },
   { id: 'dolap', ad: 'Moda ikonu', ipucu: 'Dolapta 18 eşya biriktir', kosul: (k) => ESYALAR.filter((e) => sahipMi(k, e.id)).length >= 18 },
   { id: 'kasik', ad: 'Borç kapandı', ipucu: 'Rüya defterini bitir', kosul: (k) => k.ruya.length >= RUYA_SAYISI },
   { id: 'tek', ad: 'Tek sahip', ipucu: 'Son unvana ulaş', kosul: (k) => k.xp >= ESIKLER[ESIKLER.length - 1] },
@@ -220,8 +218,9 @@ export function olay(k, ad, n = 1, t = Date.now()) {
 }
 
 export function oyunBitti(k, id, puan, t = Date.now()) {
+  if (!(puan > 0)) return { gorevler: [], hepsi: false, rozetler: [], seviye: null, balik: 0, rekor: false }; // aç-kapa ile bir şey kazanılmaz
   const o = OYUNLAR.find((x) => x.id === id);
-  const balik = puan > 0 ? Math.round(sinirla(puan / o.bolen, 2, BALIK_TAVAN)) : 0;
+  const balik = Math.round(sinirla(puan / o.bolen, 2, BALIK_TAVAN));
   const rekor = puan > (k.rekor[id] || 0);
   if (rekor) k.rekor[id] = puan;
   k.balik += balik;

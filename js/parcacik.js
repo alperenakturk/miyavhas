@@ -1,5 +1,5 @@
 // Uçuşan küçük şeyler: kalp, kıvılcım, kırıntı, duman, z harfi, cam kırığı, yazı.
-import { aralik, sec, TAU, sinirla, geriTep } from './araclar.js?v=dd7ff5aa';
+import { aralik, sec, TAU, sinirla, geriTep } from './araclar.js?v=7ddfc658';
 
 const SEKIL = {
   kalp(c) { c.beginPath(); c.moveTo(0, 6); c.bezierCurveTo(-10, -1, -7, -9, 0, -4); c.bezierCurveTo(7, -9, 10, -1, 0, 6); c.fill(); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(-3, -3, 1.2, 0, TAU); c.fill(); },
