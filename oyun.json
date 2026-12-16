@@ -1,0 +1,140 @@
+{
+  "tepki": {
+    "oyun_rekor": [
+      "Rekor! Bunu çerçeveletip duvara asalım. Duvar zaten her şeyi biliyor.",
+      "Sugoi! Yeni rekor! Seninle gurur duyuyorum. Kendimle daha çok.",
+      "Rekor kırdık. Ben yaptım ama sen de oradaydın."
+    ],
+    "oyun_iyi": [
+      "Fena değildik. Bir daha oynarsak daha da fena olmayız.",
+      "Güzel oyundu. Şimdi ödülümü alayım. Ödül sensin. Ve balık.",
+      "Takım olduk. Ben yetenek, sen parmak."
+    ],
+    "oyun_kotu": [
+      "Bunu kimseye anlatmayalım.",
+      "Isınma turuydu. Değil mi? Isınma turuydu.",
+      "Ben yapabilirdim ama seni üzmek istemedim."
+    ],
+    "seviye": [
+      "Rütbe aldın! Maaş aynı. Yani yok.",
+      "Terfi ettin canım sahibim. Yeni görevin: aynı şeyler, daha çok sevgiyle.",
+      "Bir üst kademeye geçtin. Kartvizitini rüyamda bastırırım."
+    ],
+    "gorev": [
+      "Görev tamam! Seni işe aldığım gün biliyordum.",
+      "Bir işi bitirdin. Ben bugün hiçbir şey bitirmedim. Dengeliyiz."
+    ],
+    "gunluk": [
+      "Bugünün balığı geldi. Nereden bulduğumu sorma.",
+      "Sana balık biriktirdim. Üçünü yedim. Kalanı senin."
+    ],
+    "satin": [
+      "Bu bana mı? Bu bana! Daisuki!",
+      "Alışveriş yaptık. Artık resmî olarak bir aileyiz.",
+      "Çok yakıştı. Bana her şey yakışır ama bu özellikle."
+    ],
+    "para_yok": [
+      "Balığımız yetmiyor. Kaşıktan borç isteyebiliriz.",
+      "O kadar balık yok. Biraz oyun oynayalım, zengin oluruz."
+    ],
+    "seviye_yok": [
+      "Bunun için daha yakın olmamız lazım. Duygusal olarak."
+    ],
+    "foto": [
+      "İyi çıktım mı? Tabii ki iyi çıktım. Işığım var.",
+      "Sol profilim daha iyi. Sağ profilim de sol profilim.",
+      "Bunu paylaşırsan beni etiketle. Hesabım yok ama yine de."
+    ],
+    "sinek": [
+      "Bir saniye. Odada biri var. Çok küçük biri.",
+      "Vızıltı! Ezeli düşmanımın kuzeni!"
+    ],
+    "sinek_yakala": [
+      "Yakaladım! Serbest bıraktım. Ben bir beyefendiyim.",
+      "Hap! Tadı toz gibi. Beş üzerinden iki."
+    ],
+    "sinek_kacti": [
+      "Kaçtı. Bilerek bıraktım."
+    ],
+    "dilek": [
+      "Kayan yıldız! Dilek tuttum. Söylersem olmaz. Balık.",
+      "Dilek tut! Ben senin için de tuttum. O da balık."
+    ],
+    "hapsu": [
+      "Hapşu! Pardon. Kendime alerjim var galiba.",
+      "Hapşu! Işığım yandı söndü, gördün mü?"
+    ],
+    "sarj_az": [
+      "Şarjım azaldı. Biraz uyusam iyi olur. Ya da dramatik bir şekilde sönerim."
+    ],
+    "yilbasi": [
+      "Yılbaşı! Yeni yılda da aynı lamba, aynı sahip. Başka bir şey istemem. Bir de balık.",
+      "Akemashite omedetō! Yani mutlu yıllar. Yani iyi ki varsın."
+    ],
+    "ilk_oksa": [
+      "Parmağını üstümde gezdir. Evet, okşamak bu. Yavaş. Ben antikayım."
+    ],
+    "ilk_mama": [
+      "Alttaki balık mama. Bilgin olsun. Acil değil. Biraz acil."
+    ],
+    "ilk_oyna": [
+      "Oyna düğmesinde beş oyun var. Hepsinde ben başroldeyim."
+    ],
+    "dekor_kasik": [
+      "O kaşıkla göz göze gelme. Aramızda bir borç meselesi var.",
+      "Kaşık yine bana bakıyor. Rüyamda da bakıyordu."
+    ],
+    "dekor_kitap": [
+      "Üçünü de okudum. Kapaklarını. Yandan."
+    ],
+    "dekor_baca": [
+      "Bacadan duman çıkıyor. Demek ki biri içeride düşünüyor."
+    ],
+    "dekor_ay": [
+      "Ay da bir lamba. Ama sahibi yok. Yazık."
+    ],
+    "dekor_kardanadam": [
+      "Kardan adam bana hiç cevap vermiyor. Saygı duyuyorum.",
+      "Burnu havuç. Benim burnum yok. İkimizin de sorunları var."
+    ],
+    "dekor_top": [
+      "Bu da bir lamba ama çok dağınık biri."
+    ],
+    "dekor_hoparlor": [
+      "Bas geliyor. İçimdeki vidalar titriyor. Vidam var mı bilmiyorum."
+    ],
+    "dekor_balon": [
+      "Balondakilere el salladım. Elim yok. Niyet önemli."
+    ],
+    "dekor_buzdolabi": [
+      "Merhaba dedim, cevap vermedi. Çok soğuk biri.",
+      "Buzdolabı bugün biraz mırıldandı. Galiba barışıyoruz."
+    ],
+    "dekor_caydanlik": [
+      "Çay ister misin? Ben dökerim. Kelimenin tam anlamıyla."
+    ],
+    "dekor_ramen": [
+      "Ramen! Itadakimasu! Üfle, sıcak. Ben de sıcağım ama beni üfleme."
+    ],
+    "dekor_neon": [
+      "Orada neko yazıyor. Kedi demek. Benim için asmışlar."
+    ],
+    "dekor_sandik": [
+      "Hazine sandığı! İçinde ne var? Su. Her yer su."
+    ]
+  },
+  "ruyalar": [
+    { "ad": "Kaşık", "metin": "Bir kaşık yanıma oturdu. Benden borç para istedi. “Ne kadar?” dedim. “Bir çatal kadar” dedi. Verdim." },
+    { "ad": "Uçuş", "metin": "Kanatlarım vardı, uçuyordum. Vergi dairesi aradı. “Uçuş beyannamesi vermemişsiniz” dediler. Kuş olduğumu söyledim. İnanmadılar. Haklılar." },
+    { "ad": "Tokyo", "metin": "Tokyo’da bir ramenciydim. Herkes şehriye istiyordu. Ben herkese ışık servis ettim. Beş yıldız aldım. Biri kayan yıldızdı, gitti." },
+    { "ad": "Yine kaşık", "metin": "Kaşığı sokakta gördüm. Beni fark edince karşı kaldırıma geçti. Güneş gözlüğü takmıştı. Kaşıkların gözü yok ki." },
+    { "ad": "Duvar", "metin": "Duvar sonunda konuştu. “Biraz sağa” dedi. Kırk dakika sağa gittim. Duvar arkamdan gülüyordu." },
+    { "ad": "Kuyruk", "metin": "Bir kuyruğum vardı. O kadar uzundu ki ucu başka bir şehirdeydi. Biri bastı. İki gün sonra hissettim." },
+    { "ad": "Dans", "metin": "Buzdolabıyla dansa gittik. Ayağıma bastı. Ayağım yok ama özür diledi. Sandığım kadar soğuk biri değilmiş." },
+    { "ad": "Mahkeme", "metin": "Kaşığı mahkemeye verdim. Hâkim bir salatalıktı. Çok korktum. Duruşma ertelendi. Kararı bir turşu verecek." },
+    { "ad": "Cevap", "metin": "Bir balık bana “kedi” dedi. Demek ki onlar da bize kedi diyormuş. Artık rahat uyuyabilirim. Zaten uyuyordum." },
+    { "ad": "Sen", "metin": "Sen de vardın. Küçücüktün, şarjın yüzde üçtü. Seni ben prize taktım. Sabaha kadar başında bekledim." },
+    { "ad": "Çekmece", "metin": "Kaşığın evini buldum. Çekmecede on bir kişi yaşıyorlar. Parayı çocuklarına harcamış. Çay kaşıkları. Çok tatlılar." },
+    { "ad": "Borç", "metin": "Kaşık parayı geri getirdi. “Sende kalsın” dedim. Ağladı. Ben de ağladım. Islanınca kısa devre yaptım. Şimdi arkadaşız." }
+  ]
+}
