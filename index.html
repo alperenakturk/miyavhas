@@ -8,51 +8,95 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="uyku">
 <main id="sahne">
   <div id="parilti" aria-hidden="true"></div>
 
   <div id="balon" class="gizli" role="status" aria-live="polite"><p id="balon-metin"></p></div>
 
-  <button id="kedi" aria-label="Kedi">
-    <svg viewBox="0 0 200 200" aria-hidden="true">
-      <defs>
-        <radialGradient id="govde-isik" cx="50%" cy="38%" r="65%">
-          <stop offset="0%" stop-color="#fff" stop-opacity=".85"/>
-          <stop offset="55%" stop-color="var(--renk)" stop-opacity=".95"/>
-          <stop offset="100%" stop-color="var(--renk)" stop-opacity=".75"/>
-        </radialGradient>
-      </defs>
-      <g id="kedi-govde">
-        <path d="M40 182 C 22 182 18 160 20 132 C 22 104 28 84 36 70 L 30 22 C 29 14 36 11 42 16 L 74 46 C 90 41 110 41 126 46 L 158 16 C 164 11 171 14 170 22 L 164 70 C 172 84 178 104 180 132 C 182 160 178 182 160 182 Z" fill="url(#govde-isik)"/>
-        <g id="yuz">
-          <g id="gozler-acik">
-            <ellipse cx="74" cy="108" rx="7" ry="9" fill="#2a2433"/>
-            <ellipse cx="126" cy="108" rx="7" ry="9" fill="#2a2433"/>
-            <circle cx="76" cy="104" r="2.4" fill="#fff"/>
-            <circle cx="128" cy="104" r="2.4" fill="#fff"/>
+  <div id="kedi-alan">
+    <div id="kedi-dis">
+      <div id="kedi" data-yuz="uykulu" role="img" aria-label="Kedi lambası">
+        <svg viewBox="0 0 200 250" aria-hidden="true">
+          <defs>
+            <linearGradient id="silikon" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="1" stop-color="#e4e8ec"/>
+            </linearGradient>
+            <radialGradient id="ic-isik" cx="50%" cy="64%" r="62%">
+              <stop offset="0%" style="stop-color: var(--renk); stop-opacity: .95"/>
+              <stop offset="55%" style="stop-color: var(--renk); stop-opacity: .6"/>
+              <stop offset="100%" style="stop-color: var(--renk); stop-opacity: .18"/>
+            </radialGradient>
+            <radialGradient id="parlama" cx="34%" cy="22%" r="42%">
+              <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="masa" cx="50%" cy="50%" r="50%">
+              <stop offset="0" style="stop-color: var(--renk); stop-opacity: .75"/>
+              <stop offset="1" style="stop-color: var(--renk); stop-opacity: 0"/>
+            </radialGradient>
+          </defs>
+
+          <ellipse id="masa-isik" cx="100" cy="236" rx="98" ry="14" fill="url(#masa)"/>
+          <ellipse cx="100" cy="238" rx="62" ry="5" fill="#000" opacity=".35"/>
+
+          <g id="beden">
+            <path id="govde" d="M100 228 L46 228 C26 214 18 180 20 146 C22 104 32 70 44 46 C47 36 50 26 56 20 C61 15 67 18 71 24 C76 31 82 34 90 34 L110 34 C118 34 124 31 129 24 C133 18 139 15 144 20 C150 26 153 36 156 46 C168 70 178 104 180 146 C182 180 174 214 154 228 Z" fill="url(#silikon)"/>
+            <path id="isik" d="M100 228 L46 228 C26 214 18 180 20 146 C22 104 32 70 44 46 C47 36 50 26 56 20 C61 15 67 18 71 24 C76 31 82 34 90 34 L110 34 C118 34 124 31 129 24 C133 18 139 15 144 20 C150 26 153 36 156 46 C168 70 178 104 180 146 C182 180 174 214 154 228 Z" fill="url(#ic-isik)"/>
+            <path d="M100 228 L46 228 C26 214 18 180 20 146 C22 104 32 70 44 46 C47 36 50 26 56 20 C61 15 67 18 71 24 C76 31 82 34 90 34 L110 34 C118 34 124 31 129 24 C133 18 139 15 144 20 C150 26 153 36 156 46 C168 70 178 104 180 146 C182 180 174 214 154 228 Z" fill="url(#parlama)"/>
+            <rect x="44" y="222" width="112" height="12" rx="6" fill="#eef1f4" stroke="#d5dbe1" stroke-width="1"/>
+
+            <g id="yuz">
+              <ellipse cx="59" cy="120" rx="8.5" ry="3.6" fill="#f7a3b5"/>
+              <ellipse cx="141" cy="120" rx="8.5" ry="3.6" fill="#f7a3b5"/>
+
+              <g id="pupiller">
+                <g class="goz goz-normal" fill="#1f1d22">
+                  <circle cx="73" cy="106" r="5.6"/><circle cx="127" cy="106" r="5.6"/>
+                  <circle cx="74.8" cy="104" r="1.5" fill="#fff" opacity=".8"/><circle cx="128.8" cy="104" r="1.5" fill="#fff" opacity=".8"/>
+                </g>
+                <g class="goz goz-saskin" fill="#1f1d22">
+                  <circle cx="73" cy="105" r="7.5"/><circle cx="127" cy="105" r="7.5"/>
+                  <circle cx="75.5" cy="102" r="2.6" fill="#fff"/><circle cx="129.5" cy="102" r="2.6" fill="#fff"/>
+                </g>
+              </g>
+              <g class="goz goz-mutlu" stroke="#1f1d22" stroke-width="3.2" stroke-linecap="round" fill="none">
+                <path d="M66 108 Q73 99 80 108"/><path d="M120 108 Q127 99 134 108"/>
+              </g>
+              <g class="goz goz-uykulu" stroke="#1f1d22" stroke-width="3.2" stroke-linecap="round" fill="none">
+                <path d="M66 105 Q73 111 80 105"/><path d="M120 105 Q127 111 134 105"/>
+              </g>
+              <g class="goz goz-kizgin" stroke="#1f1d22" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                <path d="M67 100 L79 106 L67 112"/><path d="M133 100 L121 106 L133 112"/>
+              </g>
+              <g class="goz goz-sersem" stroke="#1f1d22" stroke-width="2.4" stroke-linecap="round" fill="none">
+                <path d="M73 106 a2 2 0 1 1 2 -2 a4 4 0 1 1 -6 -1 a6 6 0 1 1 10 4"/>
+                <path d="M127 106 a2 2 0 1 1 2 -2 a4 4 0 1 1 -6 -1 a6 6 0 1 1 10 4"/>
+              </g>
+              <g class="goz goz-ask" fill="#ff4d6d">
+                <path transform="translate(73 106) scale(1.5)" d="M0 4 C-7 -1 -5 -7 0 -3.5 C5 -7 7 -1 0 4 Z"/>
+                <path transform="translate(127 106) scale(1.5)" d="M0 4 C-7 -1 -5 -7 0 -3.5 C5 -7 7 -1 0 4 Z"/>
+              </g>
+
+              <path class="agiz agiz-w" d="M89 117 q5.5 6 11 0 q5.5 6 11 0" stroke="#1f1d22" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <ellipse class="agiz agiz-o" cx="100" cy="121" rx="3.6" ry="4.4" fill="#3a2a33"/>
+              <g class="agiz agiz-acik">
+                <path d="M91 116 Q100 117 109 116 Q107 128 100 128 Q93 128 91 116 Z" fill="#3a2a33"/>
+                <ellipse cx="100" cy="125" rx="4.5" ry="2.4" fill="#ff8fa6"/>
+              </g>
+            </g>
           </g>
-          <g id="gozler-kapali" stroke="#2a2433" stroke-width="4" stroke-linecap="round" fill="none">
-            <path d="M65 109 Q74 116 83 109"/>
-            <path d="M117 109 Q126 116 135 109"/>
+
+          <g id="zzz" fill="#fff" font-weight="700" font-family="system-ui, sans-serif">
+            <text x="150" y="44" font-size="18">z</text>
+            <text x="166" y="27" font-size="14">z</text>
+            <text x="178" y="14" font-size="10">z</text>
           </g>
-          <path d="M96 124 L104 124 L100 129 Z" fill="#e9798f"/>
-          <path id="agiz" d="M88 133 Q94 139 100 133 Q106 139 112 133" stroke="#2a2433" stroke-width="3" stroke-linecap="round" fill="none"/>
-          <ellipse cx="60" cy="128" rx="9" ry="5" fill="#ff8fab" opacity=".45"/>
-          <ellipse cx="140" cy="128" rx="9" ry="5" fill="#ff8fab" opacity=".45"/>
-          <g stroke="#2a2433" stroke-width="2" stroke-linecap="round" opacity=".55">
-            <path d="M46 120 L28 116"/><path d="M46 128 L28 130"/>
-            <path d="M154 120 L172 116"/><path d="M154 128 L172 130"/>
-          </g>
-        </g>
-      </g>
-      <g id="zzz" fill="#fff" font-family="inherit" font-weight="700">
-        <text x="150" y="60" font-size="18">z</text>
-        <text x="164" y="42" font-size="14">z</text>
-        <text x="175" y="28" font-size="10">z</text>
-      </g>
-    </svg>
-  </button>
+        </svg>
+      </div>
+    </div>
+  </div>
 
   <div id="alt">
     <button id="uyandir" class="ana-dugme">Kediyi uyandır 🐾</button>
@@ -61,8 +105,27 @@
       <button id="onay-evet" class="ana-dugme">Evet, benim kedim 🐾</button>
       <button id="onay-hayir" class="ikinci-dugme">Yanlış seçtim</button>
     </div>
-    <div id="renkler" class="gizli" aria-label="Lambanın rengi"></div>
-    <p id="ipucu" class="gizli">Kediye dokun · Rengi lambana göre seç</p>
+
+    <div id="panel" class="gizli">
+      <div id="cubuklar">
+        <div class="cubuk" title="Tokluk"><span>🐟</span><div class="ray"><div id="tokluk" class="dolgu"></div></div></div>
+        <div class="cubuk" title="Mutluluk"><span>💛</span><div class="ray"><div id="mutluluk" class="dolgu"></div></div></div>
+      </div>
+      <div id="renkler" class="gizli" aria-label="Lambanın rengi"></div>
+      <nav id="eylemler">
+        <button data-eylem="mama"><span>🐟</span><small>Mama</small></button>
+        <button data-eylem="lazer"><span>🔴</span><small>Lazer</small></button>
+        <button data-eylem="uyku" id="uyku-dugme"><span>🌙</span><small>Uyut</small></button>
+        <button data-eylem="renk"><span>🎨</span><small>Renk</small></button>
+      </nav>
+      <p id="ipucu">Dokun · okşa · hızlı hızlı dokun · uzun bas · telefonu salla</p>
+    </div>
+  </div>
+
+  <div id="lazer-katman" class="gizli">
+    <div id="lazer-nokta"></div>
+    <p id="lazer-bilgi">Parmağını ekranda gezdir · <b id="lazer-skor">0</b> yakalama</p>
+    <button id="lazer-bitir" class="ana-dugme">Oyunu bitir</button>
   </div>
 
   <p id="sayac" class="gizli"></p>

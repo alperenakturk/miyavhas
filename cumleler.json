@@ -1,34 +1,111 @@
 {
   "kedi": "Otistik Pamuk",
   "isimler": ["Bora", "Ertuğrul", "Nevin", "Feyza", "Tecem", "Nehir", "Mert"],
-  "giris": "Miyav! Uyandırdın beni. Ben {kedi}. Şimdi söyle bakalım, beni kim sahiplendi?",
+  "giris": "Miyav! Uyandırdın beni. Ben Otistik Pamuk. Bir saniye, rüyamda bir kaşık benden borç para istiyordu. Neyse. Beni kim sahiplendi?",
   "isimli": {
-    "onay": "Emin misin {isim}? Bir kere seçtin mi, ömür boyu benimsin. İade yok.",
-    "sahiplendi": "Tamam {isim}, artık resmen benim insanımsın. Mama saatlerimi unutma.",
-    "sabah": "Günaydın {isim}! Kahveni içmeden bana dokunma, ben de içmedim.",
-    "ogle": "Selam {isim}. Bütün gün nerelerdeydin? Ben burada ışık saçıyordum.",
-    "aksam": "İyi akşamlar {isim}! Bugün nasıldı? Anlat, dinliyorum. Ama kısa tut.",
-    "gece": "{isim}, saat kaç farkında mısın? Yat artık, ben ışığını yakarım."
+    "onay": "Emin misin {isim}? Bir kere seçtin mi, ömür boyu benimsin. İade yok, değişim yok, fiş de yok.",
+    "sahiplendi": "Tamam {isim}, artık resmen benim insanımsın. İlk kuralım şu: bana hiçbir kural koyamazsın.",
+    "sabah": "Günaydın {isim}! Bütün gece tavanı izledim. Tavan da beni izledi. Berabere bitti.",
+    "ogle": "Selam {isim}. Öğlen olmuş, ben hâlâ sabahı işliyorum.",
+    "aksam": "İyi akşamlar {isim}! Bugün nasıldı? Benimki harikaydı, bir kere bile kıpırdamadım.",
+    "gece": "{isim}, saat kaç farkında mısın? Yat artık. Ben nöbetteyim, gölgeleri ben hallederim.",
+    "ozledim": "{isim}! Neredeydin? Seni o kadar özledim ki duvarla konuşmaya başladım. Duvar da seni sordu."
   },
-  "genel": [
-    "Bana bir kez daha dokunursan mırlamaya başlarım, haberin olsun.",
-    "Tüylerim silikondan ama kalbim gerçek. Çoğunlukla.",
-    "Mezatta beni sen kazandın. Yani aslında ben seni kazandım.",
-    "Bugün su içtin mi? Ben içmedim, ben lambayım.",
-    "Telefonla bu kadar uğraşacağına biraz da benimle uğraş.",
-    "Kafama dokun, rengim değişsin. Bak, sihir.",
-    "Gece korkarsan beni yak. Gündüz korkarsan, onu sonra konuşuruz.",
-    "Dokuz canım var, sekizini senin uykusuzluğun yedi.",
-    "Hayal kırıklığına uğratmak istemem ama fare yakalayamıyorum.",
-    "Mırr. Tamam, şimdilik affettim.",
-    "Biraz daha sev, sonra rahat bırak. Kedi kuralları.",
-    "Bugün güzel görünüyorsun. Benim kadar değil ama yine de.",
-    "Şarjım bitince huysuzlanırım, bilmiş ol.",
-    "Bir daha dokunduğunda yeni bir şey söyleyeceğim. Belki.",
-    "Bir şey itiraf edeyim mi? Seni sevdim."
-  ],
+  "ozel": {
+    "Bora": [],
+    "Ertuğrul": [],
+    "Nevin": [],
+    "Feyza": [],
+    "Tecem": [],
+    "Nehir": [],
+    "Mert": []
+  },
+  "tepki": {
+    "dokun": [
+      "Bana bir kez daha dokunursan mırlarım, haberin olsun.",
+      "Tüylerim silikondan ama kalbim gerçek. Çoğunlukla.",
+      "Mezatta beni sen kazandın. Yani aslında ben seni kazandım.",
+      "Bugün su içtin mi? Ben içmedim, ben lambayım.",
+      "Telefonla bu kadar uğraşacağına biraz da benimle uğraş. Dur, telefon zaten benim.",
+      "Dokuz canım var, sekizini senin uykusuzluğun yedi.",
+      "Fare yakalayamıyorum ama bir keresinde bir çorabı çok fena korkuttum.",
+      "Sence balıklar da bize kedi diyor mu? Bunu düşünmekten uyuyamadım.",
+      "Bugün güzel görünüyorsun. Benim kadar değil ama yine de.",
+      "Şarjım bitince huysuzlanırım. Şarjım dolunca da huysuzlanırım. Ben sadece huysuzum.",
+      "Bir şey itiraf edeyim mi? Seni sevdim. Kimseye söyleme.",
+      "Kuyruğum yok. Bu konuyu konuşmak istemiyorum.",
+      "Dün gece buzdolabıyla derin bir sohbet ettim. Çok soğuk biri.",
+      "Ben bir kediyim. Sanırım. Kimse bana kesin bir şey söylemedi.",
+      "Yumurtaya benzediğimi söyleyen ilk kişi sen değilsin. Ama son kişi olacaksın.",
+      "Biraz daha sev, sonra rahat bırak. Kedi kuralları, madde yüz kırk iki."
+    ],
+    "oksa": [
+      "Mırrr... Tamam, şimdilik affettim.",
+      "Evet, tam orası. Hayır, biraz sol. Hayır, orası değil. Evet, orası!",
+      "Bunu her gün yaparsan seni vasiyetime yazarım.",
+      "Mırr. Mırr. Bu bir şifre. Anlamı: devam et."
+    ],
+    "gidik": [
+      "Hayır, gıdıklanmam! Hihihi! Gıdıklanmam dedim!",
+      "Dur dur dur! Bu işkence! Hihi! Devam etme! Etme dedim!",
+      "Yeter! Avukatımı arıyorum. Avukatım da bir kedi."
+    ],
+    "gobek": [
+      "Göbek yasak bölge! Tuzağa düştün.",
+      "Göbeğimi gösterdim diye dokunabilirsin demek değil. Klasik insan hatası.",
+      "Pat pat pat! Seni ısırdım. Hayal gücümle."
+    ],
+    "sarilma": [
+      "Şu an sarılıyor muyuz? Tamam. Kimseye söylemiyoruz.",
+      "Sıcacıksın. Pilim de ısındı, bu normal mi?",
+      "Biraz daha böyle kalalım. Bir dakika. Tamam, iki."
+    ],
+    "salla": [
+      "Başım dönüyooor! Deprem mi bu? Masanın altına mı girsem?",
+      "Beni sallama! İçimdeki ışıklar birbirine girdi.",
+      "Viii! Tamam, bir daha. Hayır, yapma. Tamam, bir daha!"
+    ],
+    "mama": [
+      "Nam nam nam! Bu balık mı? Bu ekran mı? Fark etmez, nam!",
+      "Teşekkürler! Hayali mama en sevdiğim mama. Kalorisi yok.",
+      "Mmm, lezzetli. Pikseller biraz çiğ kalmış ama idare eder."
+    ],
+    "tok": [
+      "Doydum. Bir lokma daha yersem yuvarlanırım. Zaten yuvarlağım.",
+      "Hayır, teşekkürler. Diyetteyim. Sadece ışık yiyorum."
+    ],
+    "ac": [
+      "Karnım guruldadı. Ya da şarj aleti. Bir mama verir misin?",
+      "Açım. Ciddiyim. Çok dramatik bir şekilde açım."
+    ],
+    "uyu": [
+      "Işığı kapatıyorsun demek. İyi geceler. Bana bir şey olursa hepsi senin suçun.",
+      "Tamam, uyuyorum. Rüyamda seni göreceğim. Ya da yine o kaşığı."
+    ],
+    "uyan": [
+      "Ne? Ne oldu? Uyumuyordum. Gözlerimi dinlendiriyordum.",
+      "Uyandırdın beni. Tam rüyamda uçuyordum. Kanatlarım vardı. Bir de vergi borcum."
+    ],
+    "lazer_basla": [
+      "Kırmızı nokta! Ezeli düşmanım! Bu sefer kaçamayacaksın!"
+    ],
+    "lazer_yakala": [
+      "Yakaladım! Yakaladım! Nerede mi? Patimin altında. Bakma!",
+      "Bir tane daha! Ben bir avcıyım! Yumurta şeklinde bir avcı!",
+      "Tamam, kabul ediyorum, onu sen oynatıyorsun. Ama yine de yakaladım."
+    ],
+    "yeniden": [
+      "Peki, tekrar seç bakalım. Kimsin sen?"
+    ]
+  },
   "efekt": {
-    "miyav": "a single short cute playful cat meow",
-    "mirr": "a small cat purring softly and contentedly"
+    "miyav1": {"tarif": "a single short cute high-pitched kitten meow", "sure": 1.0},
+    "miyav2": {"tarif": "a curious questioning cat meow with rising pitch", "sure": 1.2},
+    "miyav3": {"tarif": "a short happy chirpy kitten mew", "sure": 0.8},
+    "mirr": {"tarif": "a small cat purring softly and steadily, close up, constant, no other sounds", "sure": 3.0},
+    "tisla": {"tarif": "a small cat hissing briefly, annoyed", "sure": 1.0},
+    "cigneme": {"tarif": "a small cat eating crunchy dry food, quick munching", "sure": 1.5},
+    "trill": {"tarif": "an affectionate cat trill chirp, brrrp", "sure": 1.0},
+    "kikir": {"tarif": "a cartoon cat giggling playfully, short", "sure": 1.2}
   }
 }
