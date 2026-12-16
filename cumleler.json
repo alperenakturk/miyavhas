@@ -36,10 +36,10 @@
       "Nyan nyan! Ay canım sahibim, yine mi geldin? Gel gel.",
       "Cicim benim. Sen bana dokununca ışığım parlıyor, fark ettin mi?",
       "Seni seviyorum. Daisuki! Bunu bir lamba söylüyor, ciddiye al.",
-      "Bugün çok güzel görünüyorsun. Benim kadar değil ama yine de.",
+      "Bugün çok kawaii görünüyorsun. Benim kadar değil ama yine de.",
       "Mırr. Canım sahibim. Biricik sahibim. Tek sahibim. Tek olsan iyi olur.",
       "Yanımda olman ne güzel. Ben ışık saçarım, sen telefonuna bakarsın. Mükemmel ilişki.",
-      "Mezatta beni sen kazandın. Yani aslında ben seni kazandım.",
+      "Bana kaç token verdin? Doğruyu söyle. Sona kalan hediyelerden biri ben değilim, umarım.",
       "Bugün su içtin mi? İç. Ben içemiyorum, ben lambayım.",
       "Bir şey itiraf edeyim mi? Seni sevdim. Kimseye söyleme.",
       "Tüylerim silikondan ama kalbim gerçek. Çoğunlukla.",
@@ -48,9 +48,9 @@
     ],
     "absurt": [
       "Sence balıklar da bize kedi diyor mu? Bunu düşünmekten uyuyamadım.",
-      "Dün gece buzdolabıyla derin bir sohbet ettim. Çok soğuk biri.",
+      "Dün gece buzdolabıyla derin bir sohbet ettim. Samui! Çok soğuk biri.",
       "Kuyruğum yok. Bu konuyu konuşmak istemiyorum.",
-      "Ben bir kediyim. Sanırım. Kimse bana kesin bir şey söylemedi.",
+      "Ben bir nekoyum. Yani kedi. Sanırım. Kimse bana kesin bir şey söylemedi.",
       "Yumurtaya benzediğimi söyleyen ilk kişi sen değilsin. Ama son kişi olacaksın.",
       "Fare yakalayamıyorum ama bir keresinde bir çorabı çok fena korkuttum.",
       "Bazen gece yarısı kalkıp duvara bakıyorum. Duvar da bana bakıyor. Bir şey biliyor.",
@@ -69,7 +69,7 @@
     ],
     "gidik": [
       "Hayır, gıdıklanmam! Hihihi! Dame dame! Gıdıklanmam dedim!",
-      "Dur dur dur! Bu işkence! Hihi! Devam etme! Etme dedim!",
+      "Dur dur dur! Matte! Bu işkence! Hihi! Devam etme! Etme dedim!",
       "Yeter! Avukatımı arıyorum. Avukatım da bir kedi."
     ],
     "gobek": [
@@ -86,7 +86,7 @@
       "Boğuyorsun beni. Sevgiyle ama boğuyorsun."
     ],
     "salla": [
-      "Başım dönüyooor! Deprem mi bu? Masanın altına mı girsem?",
+      "Kowai! Başım dönüyooor! Deprem mi bu? Masanın altına mı girsem?",
       "Beni sallama! İçimdeki ışıklar birbirine girdi.",
       "Viii! Tamam, bir daha. Hayır, yapma. Tamam, bir daha!"
     ],
@@ -96,28 +96,28 @@
     ],
     "sinir2": [
       "Baka! Son uyarı. Bir daha yaparsan giderim. Ciddiyim.",
-      "Bak, sayıyorum. Bir... İki... Bir daha yapma."
+      "Bak, sayıyorum. Ichi... Ni... San dersem giderim."
     ],
     "kacis": [
       "Sayonara! Bu kadar yeter! Gidiyorum! Beni arama!",
       "Tamam, ben bu evde duramam. Hoşça kal!"
     ],
     "yokum": [
-      "Yokum! Mesaj bırakın.",
+      "Moshi moshi? Yokum! Mesaj bırakın.",
       "Dokunma. Ben burada değilim. Burası boş."
     ],
     "donus": [
       "Tadaima! Tamam, döndüm. Ama sadece mama kabımı unuttuğum için.",
-      "Döndüm. Seni affettim. Ama unutmadım. Fil gibi hatırlıyorum."
+      "Döndüm. Gomen! Bu özür değildi, sadece Japonca. Seni affettim ama unutmadım."
     ],
     "mama": [
       "Itadakimasu! Nam nam nam! Bu balık mı? Bu ekran mı? Fark etmez, nam!",
       "Teşekkürler canım! Hayali mama en sevdiğim mama. Kalorisi yok.",
-      "Mmm, lezzetli. Pikseller biraz çiğ kalmış ama idare eder."
+      "Oishii! Çok lezzetli. Pikseller biraz çiğ kalmış ama idare eder."
     ],
     "tok": [
       "Doydum. Bir lokma daha yersem yuvarlanırım. Zaten yuvarlağım.",
-      "Hayır, teşekkürler. Diyetteyim. Sadece ışık yiyorum."
+      "Iie, arigatō. Diyetteyim. Sadece ışık yiyorum."
     ],
     "ac": [
       "Karnım guruldadı. Ya da şarj aleti. Bir mama verir misin?",
@@ -136,7 +136,7 @@
     ],
     "lazer_yakala": [
       "Sugoi! Yakaladım! Yakaladım! Nerede mi? Patimin altında. Bakma!",
-      "Bir tane daha! Ben bir avcıyım! Yumurta şeklinde bir avcı!",
+      "Yatta! Tekne değil, Japonca bu. Ben bir ninjayım! Yumurta şeklinde bir ninja!",
       "Tamam, kabul ediyorum, onu sen oynatıyorsun. Ama yine de yakaladım."
     ],
     "lazer_yorgun": [
@@ -155,7 +155,7 @@
     ],
     "sekme_donus": [
       "Hayırdır? Nereye kayboldun? Başka bir sekmede başka bir kedi mi var?",
-      "Geldin mi? Ben de tam seni kayıp ilanı vermeye hazırlanıyordum."
+      "Okaeri! Geldin mi? Ben de tam senin için kayıp ilanı veriyordum."
     ],
     "yuz_asagi": [
       "Hey! Yüzümü masaya mı koydun? Burası karanlık!"
