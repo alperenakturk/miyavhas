@@ -33,13 +33,15 @@ def isler(veri):
     out = [("giris", dolu(veri["giris"]))]
     for anahtar, kalip in veri["isimli"].items():
         for isim in veri["isimler"]:
-            out.append((f"{anahtar}_{slug(isim)}", dolu(kalip, isim)))
-    for isim, liste in veri.get("ozel", {}).items():
-        for i, m in enumerate(liste, 1):
-            out.append((f"ozel_{slug(isim)}_{i}", dolu(m, isim)))
+            k = kalip if isinstance(kalip, str) else kalip[veri["cinsiyet"][isim]]
+            out.append((f"{anahtar}_{slug(isim)}", dolu(k, isim)))
     for kat, liste in veri["tepki"].items():
         for i, m in enumerate(liste, 1):
             out.append((f"{kat}_{i:02d}", dolu(m)))
+    for s in veri.get("sorular", []):
+        out += [(f"soru_{s['id']}", s["soru"]),
+                (f"soru_{s['id']}_evet", s["cevap_evet"]),
+                (f"soru_{s['id']}_hayir", s["cevap_hayir"])]
     return out
 
 

@@ -10,6 +10,7 @@
 </head>
 <body class="uyku">
 <main id="sahne">
+  <div id="zemin" aria-hidden="true"></div>
   <div id="parilti" aria-hidden="true"></div>
 
   <div id="balon" class="gizli" role="status" aria-live="polite"><p id="balon-metin"></p></div>
@@ -86,6 +87,35 @@
                 <ellipse cx="100" cy="125" rx="4.5" ry="2.4" fill="#ff8fa6"/>
               </g>
             </g>
+
+            <g id="aksesuar">
+              <g class="aks aks-bere">
+                <path d="M62 30 C66 0 104 -24 152 -20 C132 -8 132 12 138 30 Z" fill="#e2384a"/>
+                <circle cx="153" cy="-20" r="9" fill="#fff"/>
+                <rect x="56" y="22" width="88" height="15" rx="7.5" fill="#fff"/>
+              </g>
+              <g class="aks aks-parti" transform="rotate(-14 100 32)">
+                <path d="M80 34 L100 -30 L120 34 Z" fill="#6bd6ff"/>
+                <path d="M86 15 L114 15 M92 -4 L108 -4" stroke="#ff6bd6" stroke-width="5"/>
+                <circle cx="100" cy="-32" r="6" fill="#ffe66b"/>
+                <circle cx="94" cy="26" r="2.5" fill="#ffe66b"/><circle cx="107" cy="5" r="2.5" fill="#fff"/>
+              </g>
+              <g class="aks aks-tac">
+                <path d="M68 34 L66 6 L84 20 L100 -2 L116 20 L134 6 L132 34 Z" fill="#ffd34d" stroke="#e0a800" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="100" cy="24" r="4" fill="#ff4d6d"/><circle cx="82" cy="27" r="3" fill="#6bd6ff"/><circle cx="118" cy="27" r="3" fill="#6bff95"/>
+              </g>
+              <g class="aks aks-fiyonk">
+                <path d="M136 26 L118 14 L120 40 Z" fill="#ff6b9a"/>
+                <path d="M136 26 L154 12 L156 38 Z" fill="#ff6b9a"/>
+                <circle cx="136" cy="26" r="5" fill="#ff4d85"/>
+              </g>
+              <g class="aks aks-gozluk">
+                <rect x="58" y="96" width="30" height="19" rx="8" fill="#141218"/>
+                <rect x="112" y="96" width="30" height="19" rx="8" fill="#141218"/>
+                <path d="M88 103 Q100 98 112 103" stroke="#141218" stroke-width="3" fill="none"/>
+                <path d="M63 100 L70 100 M117 100 L124 100" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+              </g>
+            </g>
           </g>
 
           <g id="zzz" fill="#fff" font-weight="700" font-family="system-ui, sans-serif">
@@ -99,7 +129,7 @@
   </div>
 
   <div id="alt">
-    <button id="uyandir" class="ana-dugme">Kediyi uyandır 🐾</button>
+    <button id="uyandir" class="ana-dugme">🔊 Sesi aç, kediyi uyandır</button>
     <div id="isimler" class="gizli"></div>
     <div id="onay" class="gizli">
       <button id="onay-evet" class="ana-dugme">Evet, benim kedim 🐾</button>
@@ -111,14 +141,22 @@
         <div class="cubuk" title="Tokluk"><span>🐟</span><div class="ray"><div id="tokluk" class="dolgu"></div></div></div>
         <div class="cubuk" title="Mutluluk"><span>💛</span><div class="ray"><div id="mutluluk" class="dolgu"></div></div></div>
       </div>
-      <div id="renkler" class="gizli" aria-label="Lambanın rengi"></div>
+      <div id="dolap" class="gizli">
+        <div class="dolap-satir"><span>Renk</span><div id="renkler"></div></div>
+        <div class="dolap-satir"><span>Takı</span><div id="aksesuarlar"></div></div>
+        <div class="dolap-satir"><span>Yer</span><div id="zeminler"></div></div>
+      </div>
+      <div id="soru" class="gizli">
+        <button id="soru-evet" class="ana-dugme"></button>
+        <button id="soru-hayir" class="ana-dugme soluk"></button>
+      </div>
       <nav id="eylemler">
         <button data-eylem="mama"><span>🐟</span><small>Mama</small></button>
         <button data-eylem="lazer"><span>🔴</span><small>Lazer</small></button>
         <button data-eylem="uyku" id="uyku-dugme"><span>🌙</span><small>Uyut</small></button>
-        <button data-eylem="renk"><span>🎨</span><small>Renk</small></button>
+        <button data-eylem="dolap"><span>👒</span><small>Dolap</small></button>
       </nav>
-      <p id="ipucu">Dokun · okşa · hızlı hızlı dokun · uzun bas · telefonu salla</p>
+      <p id="ipucu">Dokun · okşa · hızlı dokun · uzun bas · telefonu salla, eğ</p>
     </div>
   </div>
 
@@ -128,7 +166,9 @@
     <button id="lazer-bitir" class="ana-dugme">Oyunu bitir</button>
   </div>
 
+  <p id="yok-yazi" class="gizli">💨 Otistik Pamuk evden kaçtı.<br>Belki döner…</p>
   <p id="sayac" class="gizli"></p>
+  <button id="sifirla" class="gizli">↺ Sıfırla</button>
 </main>
 <script src="app.js"></script>
 </body>

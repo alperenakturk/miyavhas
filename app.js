@@ -1,14 +1,26 @@
-// Konuşan kedi lambası — tek sayfa, sunucusuz. Sahip, renk ve bakım durumu telefonun tarayıcısında (localStorage) tutulur.
+// Konuşan kedi lambası — tek sayfa, sunucusuz. Sahip, renk, takı ve bakım durumu telefonun tarayıcısında (localStorage) tutulur.
 (() => {
   'use strict';
   const ANAHTAR = 'miyav.v2';
+  const GELISTIRICI = 'miyav.gelistirici';
   const RENKLER = ['#ff5d5d', '#ffb86b', '#ffe66b', '#6bff95', '#6bd6ff', '#5d7bff', '#b06bff', '#ff6bd6', '#fff4e0'];
+  const AKSESUARLAR = [['yok', '🚫'], ['bere', '🎅'], ['parti', '🥳'], ['tac', '👑'], ['fiyonk', '🎀'], ['gozluk', '🕶️']];
+  const ZEMINLER = [['oda', '🌙'], ['yildiz', '✨'], ['kar', '❄️'], ['disko', '🪩'], ['bulut', '🌸']];
   const MIYAVLAR = ['miyav1', 'miyav2', 'miyav3'];
   const $ = (s) => document.querySelector(s);
   const kok = document.documentElement;
   const govde = document.body;
   const kedi = $('#kedi');
   const kediDis = $('#kedi-dis');
+
+  // ---------- geliştirici modu (yalnızca Alperen'in telefonu) ----------
+  // Bir kere .../miyavhas/#gelistirici açılınca o telefonda köşede "Sıfırla" düğmesi çıkar. #normal ile kapanır.
+  try {
+    if (location.hash === '#gelistirici') localStorage.setItem(GELISTIRICI, '1');
+    if (location.hash === '#normal') localStorage.removeItem(GELISTIRICI);
+    if (location.hash) history.replaceState(null, '', location.pathname);
+  } catch {}
+  const gelistirici = (() => { try { return localStorage.getItem(GELISTIRICI) === '1'; } catch { return false; } })();
 
   // ---------- kayıt ----------
   const kayit = (() => { try { return JSON.parse(localStorage.getItem(ANAHTAR)) || {}; } catch { return {}; } })();
@@ -25,6 +37,11 @@
   const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
   let veri = null;
   const doldur = (m, isim = kayit.sahip) => m.replaceAll('{isim}', isim || '').replaceAll('{kedi}', veri.kedi);
+  function isimli(anahtar, isim = kayit.sahip) {
+    const k = veri.isimli[anahtar];
+    const kalip = typeof k === 'string' ? k : k[veri.cinsiyet[isim]] || Object.values(k)[0];
+    return soyle(doldur(kalip, isim), `${anahtar}_${slug(isim)}`);
+  }
 
   // ---------- ses motoru ----------
   // Tüm sesler Web Audio ile çalınır: iOS'ta ilk dokunuşta açılır, sonra gecikmesiz çalar.
@@ -44,6 +61,7 @@
       if (ctx.state !== 'running') ctx.resume();
       const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ana); s.start(0);
     }
+    function devam() { if (ctx && ctx.state !== 'running') ctx.resume(); }
 
     function yukle(ad) {
       if (!ctx) return Promise.resolve(null);
@@ -147,7 +165,7 @@
       await konusma.bitti;
     }
 
-    return { ac, yukle, efekt, mirrBasla, mirrDur, konus };
+    return { ac, devam, yukle, efekt, mirrBasla, mirrDur, konus };
   })();
 
   // ---------- konuşma balonu ----------
@@ -185,17 +203,11 @@
     const i = torbadan(kat, liste.length);
     return soyle(doldur(liste[i]), `${kat}_${pad2(i + 1)}`);
   }
-  function dokunKonus() {
-    const oz = (veri.ozel && veri.ozel[kayit.sahip]) || [];
-    if (oz.length && Math.random() < 0.35) {
-      const i = torbadan('ozel', oz.length);
-      return soyle(doldur(oz[i]), `ozel_${slug(kayit.sahip)}_${i + 1}`);
-    }
-    return tepki('dokun');
-  }
+  // Çoğunlukla tatlı, arada absürt.
+  const dokunKonus = () => tepki(Math.random() < 0.65 ? 'tatli' : 'absurt');
 
   // ---------- yüz ve efektler ----------
-  let mod = 'baslangic'; // baslangic · secim · normal · uyku · lazer
+  let mod = 'baslangic'; // baslangic · secim · normal · uyku · lazer · kacti
   let yuzZaman = null;
   const temelYuz = () => (mod === 'uyku' || mod === 'baslangic' ? 'uykulu' : 'normal');
   function yuz(ad, ms) {
@@ -209,7 +221,7 @@
   }
   const zipla = () => sinif('zipla', 460);
 
-  function kalpler(adet = 3, isaretler = ['💛', '🩷', '✨', '💜', '🧡']) {
+  function kalpler(adet = 3, isaretler = ['💛', '🩷', '✨', '💜', '🧡'], boyut) {
     const r = kedi.getBoundingClientRect();
     for (let i = 0; i < adet; i++) {
       const k = document.createElement('span');
@@ -219,6 +231,7 @@
       k.style.top = `${r.top + r.height * 0.3}px`;
       k.style.setProperty('--dx', `${(Math.random() - 0.5) * 120}px`);
       k.style.animationDelay = `${i * 0.07}s`;
+      if (boyut) k.style.fontSize = boyut;
       document.body.appendChild(k);
       setTimeout(() => k.remove(), 1800);
     }
@@ -234,7 +247,7 @@
     gozZaman = setTimeout(() => { $('#pupiller').style.transform = ''; }, 1500);
   }
 
-  // ---------- renk ----------
+  // ---------- dolap: renk, takı, yer ----------
   let gokkusagi = null;
   function renkUygula(r) {
     clearInterval(gokkusagi);
@@ -246,8 +259,35 @@
     }
     document.querySelectorAll('.renk').forEach((d) => d.classList.toggle('secili', d.dataset.renk === r));
   }
-  function renkleriKur() {
-    const kutu = $('#renkler');
+  function aksUygula(a) {
+    kedi.dataset.aks = a;
+    document.querySelectorAll('#aksesuarlar .cip').forEach((d) => d.classList.toggle('secili', d.dataset.deger === a));
+  }
+  function zeminUygula(z) {
+    govde.dataset.zemin = z;
+    const k = $('#zemin');
+    k.innerHTML = '';
+    if (z === 'yildiz') {
+      for (let i = 0; i < 70; i++) {
+        const s = document.createElement('span'); s.className = 'yildiz';
+        const b = 1 + Math.random() * 2;
+        Object.assign(s.style, { left: `${Math.random() * 100}%`, top: `${Math.random() * 100}%`, width: `${b}px`, height: `${b}px`, animationDelay: `${-Math.random() * 3}s` });
+        k.appendChild(s);
+      }
+    } else if (z === 'kar') {
+      for (let i = 0; i < 45; i++) {
+        const s = document.createElement('span'); s.className = 'kar';
+        const b = 3 + Math.random() * 4, sure = 6 + Math.random() * 8;
+        Object.assign(s.style, { left: `${Math.random() * 100}%`, width: `${b}px`, height: `${b}px`, animationDuration: `${sure}s`, animationDelay: `${-Math.random() * sure}s` });
+        k.appendChild(s);
+      }
+    } else if (z === 'disko') {
+      k.innerHTML = '<div class="disko"></div>';
+    }
+    document.querySelectorAll('#zeminler .cip').forEach((d) => d.classList.toggle('secili', d.dataset.deger === z));
+  }
+  function dolapKur() {
+    const renkler = $('#renkler');
     [...RENKLER, 'gokkusagi'].forEach((r) => {
       const d = document.createElement('button');
       d.className = 'renk' + (r === 'gokkusagi' ? ' gokkusagi' : '');
@@ -258,7 +298,23 @@
         kayit.renk = r; kaydet(); renkUygula(r);
         if (mod === 'normal') { zipla(); Ses.efekt('trill'); }
       });
+      renkler.appendChild(d);
+    });
+    const cipler = (kutu, liste, tikla) => liste.forEach(([deger, etiket]) => {
+      const d = document.createElement('button');
+      d.className = 'cip'; d.dataset.deger = deger; d.textContent = etiket;
+      d.addEventListener('click', () => tikla(deger));
       kutu.appendChild(d);
+    });
+    cipler($('#aksesuarlar'), AKSESUARLAR, (a) => {
+      const once = kayit.aks;
+      kayit.aks = a; kaydet(); aksUygula(a);
+      if (mod === 'normal' && a !== 'yok' && a !== once) { zipla(); yuz('mutlu', 1500); Ses.efekt('trill'); if (!konusuyor) tepki('giyin'); }
+    });
+    cipler($('#zeminler'), ZEMINLER, (z) => {
+      const once = kayit.zemin;
+      kayit.zemin = z; kaydet(); zeminUygula(z);
+      if (mod === 'normal' && z !== once && !konusuyor && Math.random() < 0.5) { yuz('saskin', 1000); tepki('zemin'); }
     });
   }
 
@@ -326,6 +382,7 @@
     yuz('saskin', 900);
     zipla();
     Ses.efekt(rastgele(MIYAVLAR));
+    sonEtkilesim = Date.now();
     if (kayit.sahip) {
       mod = 'normal';
       const once = kayit.sonZiyaret;
@@ -335,11 +392,10 @@
       arayuzAc();
       await bekle(600);
       if (once && Date.now() - once > 864e5) {
-        yuz('ask', 2500);
-        await soyle(doldur(veri.isimli.ozledim), `ozledim_${slug(kayit.sahip)}`);
+        yuz('kizgin', 1500);
+        await isimli('ozledim');
       } else {
-        const v = vakit();
-        await soyle(doldur(veri.isimli[v]), `${v}_${slug(kayit.sahip)}`);
+        await isimli(vakit());
       }
       if (kayit.tokluk < 30 && mod === 'normal') { await bekle(1200); if (!konusuyor) tepki('ac'); }
     } else {
@@ -356,29 +412,72 @@
     goster($('#isimler'), false);
     goster($('#onay'), true);
     yuz('saskin', 1500);
-    await soyle(doldur(veri.isimli.onay, isim), `onay_${slug(isim)}`);
+    await isimli('onay', isim);
   }
 
   async function onayla() {
-    if (!secilen) return;
-    kayit.sahip = secilen;
+    if (!secilen || kayit.sahip) return;
+    kayit.sahip = secilen; // kilit: bundan sonra bu telefonda değişmez
     kayit.tarih = new Date().toISOString();
     kayit.ziyaret = 1;
     kayit.sonZiyaret = Date.now();
     kaydet();
     mod = 'normal';
     goster($('#onay'), false);
-    yuz('ask', 3000);
+    yuz('ask', 3500);
     kalpler(10);
     zipla();
     Ses.efekt('trill');
     arayuzAc();
-    await soyle(doldur(veri.isimli.sahiplendi, secilen), `sahiplendi_${slug(secilen)}`);
+    sonEtkilesim = Date.now();
+    await isimli('sahiplendi', secilen);
+  }
+
+  // ---------- sinir ölçeri: çok uğraşırsan önce uyarır, sonra kaçar ----------
+  let sinir = 0, uyari1 = false, uyari2 = false;
+  function kizdir(n) {
+    if (mod !== 'normal') return true;
+    sinir += n;
+    if (sinir >= 100) { kac(); return true; }
+    if (sinir >= 70 && !uyari2) { uyari2 = true; yuz('kizgin', 2500); sinif('titre', 800); Ses.efekt('tisla'); tepki('sinir2'); return true; }
+    if (sinir >= 45 && !uyari1) { uyari1 = true; yuz('kizgin', 1800); tepki('sinir1'); return true; }
+    return false;
+  }
+  let sonYokum = 0, gitti = false;
+  async function kac() {
+    mod = 'kacti';
+    bas = null; clearInterval(sarilmaKalp); Ses.mirrDur(); kedi.classList.remove('oksaniyor');
+    goster($('#dolap'), false);
+    yuz('kizgin'); sinif('titre', 900); Ses.efekt('tisla');
+    tepki('kacis');
+    await bekle(1500);
+    const alan = $('#kedi-alan');
+    kalpler(3, ['💨'], '40px');
+    alan.classList.add('kacti');
+    Ses.efekt('miyav2');
+    await bekle(800);
+    gitti = true;
+    goster($('#yok-yazi'), true);
+    await bekle(12000 + Math.random() * 3000);
+    gitti = false;
+    goster($('#yok-yazi'), false);
+    yuz('normal');
+    alan.classList.add('donus-hazir');
+    alan.classList.remove('kacti');
+    void alan.offsetWidth;
+    alan.classList.remove('donus-hazir');
+    await bekle(1300);
+    sinir = 0; uyari1 = uyari2 = false;
+    mod = 'normal';
+    sonEtkilesim = Date.now();
+    zipla(); Ses.efekt('trill');
+    degis(0, -10);
+    tepki('donus');
   }
 
   // ---------- dokunma çeşitleri ----------
-  let bas = null, uzunZaman = null, sarilmaKalp = null;
-  let oksamaT = 0, oksamaKonustu = false;
+  let bas = null, uzunZaman = null, sarilmaKalp = null, sarilmaFazla = null;
+  let oksamaT = 0, oksamaKonustu = false, oksamaYasak = 0;
   const dokunuslar = [];
   let sonGidik = 0, sonGobek = 0;
 
@@ -387,7 +486,17 @@
     oksamaT = performance.now(); oksamaKonustu = false;
   }
   function oksamaSurdur() {
-    if (!oksamaKonustu && performance.now() - oksamaT > 1400) { oksamaKonustu = true; tepki('oksa'); degis(0, 6); }
+    const s = performance.now() - oksamaT;
+    sinir = Math.max(0, sinir - 1);
+    if (s > 7000) {
+      // fazla sevgi: "hadi yeter, git şimdi"
+      oksamaYasak = performance.now() + 4000;
+      if (bas) { bas.oksama = false; bas.iptal = true; }
+      Ses.mirrDur(); kedi.classList.remove('oksaniyor');
+      yuz('kizgin', 2200); tepki('oksa_fazla');
+      return;
+    }
+    if (!oksamaKonustu && s > 1400) { oksamaKonustu = true; tepki('oksa'); degis(0, 6); }
     if (Math.random() < 0.05) kalpler(1, ['💛', '✨']);
   }
   function oksamaBitir() {
@@ -398,24 +507,29 @@
     sarilmaKalp = setInterval(() => kalpler(1, ['🩷', '💕', '💗']), 280);
     if (!konusuyor) tepki('sarilma');
     degis(0, 5);
+    sarilmaFazla = setTimeout(() => {
+      if (bas && bas.uzun) { clearInterval(sarilmaKalp); yuz('sersem', 2000); tepki('sarilma_fazla'); }
+    }, 5000);
   }
-  function sarilmaBitir() { clearInterval(sarilmaKalp); yuz('ask', 1200); }
+  function sarilmaBitir() { clearInterval(sarilmaKalp); clearTimeout(sarilmaFazla); if (kedi.dataset.yuz === 'ask') yuz('ask', 1200); }
 
   function dokun(bolge) {
     const t = performance.now();
     dokunuslar.push(t);
     while (dokunuslar.length && t - dokunuslar[0] > 1600) dokunuslar.shift();
     zipla();
+    const hizli = dokunuslar.length >= 3;
+    if (kizdir(hizli ? 5 : 2)) return;
     if (dokunuslar.length >= 6 && t - sonGidik > 3500) {
-      sonGidik = t; dokunuslar.length = 0;
+      sonGidik = t; dokunuslar.length = 0; sinir += 10;
       yuz('gidik', 3200); sinif('titre', 900); Ses.efekt('kikir');
       setTimeout(() => tepki('gidik'), 350);
       degis(0, -2);
       return;
     }
-    if (dokunuslar.length >= 3) { Ses.efekt(rastgele(MIYAVLAR)); kalpler(1); return; }
+    if (hizli) { Ses.efekt(rastgele(MIYAVLAR)); kalpler(1); return; }
     if (bolge > 0.7 && Math.random() < 0.5 && t - sonGobek > 6000) {
-      sonGobek = t;
+      sonGobek = t; sinir += 10;
       yuz('kizgin', 2600); Ses.efekt('tisla');
       setTimeout(() => tepki('gobek'), 500);
       degis(0, -3);
@@ -427,24 +541,25 @@
 
   function dokunmaKur() {
     kedi.addEventListener('pointerdown', (e) => {
-      if (mod !== 'normal') return;
+      if (mod !== 'normal' || soruAcik) return;
       try { kedi.setPointerCapture(e.pointerId); } catch {}
       const r = kedi.getBoundingClientRect();
-      bas = { x: e.clientX, y: e.clientY, yol: 0, uzun: false, oksama: false, bolge: (e.clientY - r.top) / r.height };
+      bas = { x: e.clientX, y: e.clientY, yol: 0, uzun: false, oksama: false, iptal: false, bolge: (e.clientY - r.top) / r.height };
       clearTimeout(uzunZaman);
       uzunZaman = setTimeout(() => { if (bas && !bas.oksama && bas.yol < 18) { bas.uzun = true; sarilma(); } }, 650);
     });
     kedi.addEventListener('pointermove', (e) => {
-      if (!bas) return;
+      if (!bas || bas.iptal) return;
       bas.yol += Math.hypot(e.clientX - bas.x, e.clientY - bas.y);
       bas.x = e.clientX; bas.y = e.clientY;
-      if (!bas.oksama && !bas.uzun && bas.yol > 45) { bas.oksama = true; clearTimeout(uzunZaman); oksamaBasla(); }
+      if (!bas.oksama && !bas.uzun && bas.yol > 45 && performance.now() > oksamaYasak) { bas.oksama = true; clearTimeout(uzunZaman); oksamaBasla(); }
       if (bas.oksama) oksamaSurdur();
     });
     const birak = (e) => {
       clearTimeout(uzunZaman);
       if (!bas) return;
       const b = bas; bas = null;
+      if (b.iptal) return;
       if (b.oksama) oksamaBitir();
       else if (b.uzun) sarilmaBitir();
       else if (e.type === 'pointerup') dokun(b.bolge);
@@ -457,11 +572,16 @@
     });
     kedi.addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('pointermove', (e) => { if (mod === 'normal' || mod === 'secim') gozBak(e.clientX, e.clientY); });
-    addEventListener('pointerdown', (e) => { if (mod === 'normal' || mod === 'secim') gozBak(e.clientX, e.clientY); });
+    addEventListener('pointerdown', (e) => {
+      sonEtkilesim = Date.now();
+      Ses.devam();
+      if (mod === 'normal' || mod === 'secim') gozBak(e.clientX, e.clientY);
+      if (mod === 'kacti' && gitti && Date.now() - sonYokum > 3500 && !e.target.closest('button')) { sonYokum = Date.now(); tepki('yokum'); }
+    });
   }
 
-  // ---------- telefonu sallama / eğme ----------
-  let hareketKurulu = false, sonIvme = null, sarsintilar = [], sonSalla = 0, egim = 0;
+  // ---------- telefonu sallama / eğme / ters çevirme / yan yatırma ----------
+  let hareketKurulu = false, sonIvme = null, sarsintilar = [], sonSalla = 0, egim = 0, asagiBas = 0, sonAsagi = 0;
   function hareketKur() {
     if (hareketKurulu) return;
     hareketKurulu = true;
@@ -479,9 +599,16 @@
       }
       sonIvme = { x: a.x, y: a.y, z: a.z };
     });
-    addEventListener('deviceorientation', (e) => { if (e.gamma != null) egim = sinirla(e.gamma, -45, 45); });
+    addEventListener('deviceorientation', (e) => {
+      if (e.gamma != null) egim = sinirla(e.gamma, -45, 45);
+      if (e.beta != null && Math.abs(e.beta) > 155) {
+        if (!asagiBas) asagiBas = Date.now();
+        else if (Date.now() - asagiBas > 1200 && Date.now() - sonAsagi > 30000 && mod === 'normal') { sonAsagi = Date.now(); tepki('yuz_asagi'); }
+      } else asagiBas = 0;
+    });
   }
   function salla() {
+    if (kizdir(25)) return;
     yuz('sersem', 3000); sinif('sersem', 2900);
     Ses.efekt('miyav2');
     setTimeout(() => tepki('salla'), 400);
@@ -530,7 +657,7 @@
   }
 
   // ---------- lazer oyunu ----------
-  const lazer = { x: 0, y: 0, yakin: 0, skor: 0, bekleme: 0 };
+  const lazer = { x: 0, y: 0, yakin: 0, skor: 0, bekleme: 0, baslangic: 0, yorgun: false };
   function lazerNokta() { $('#lazer-nokta').style.transform = `translate(${lazer.x}px, ${lazer.y}px)`; }
   function lazerBasla() {
     if (mod !== 'normal') return;
@@ -538,18 +665,20 @@
     govde.classList.add('lazer');
     goster($('#lazer-katman'), true);
     const r = kedi.getBoundingClientRect();
-    lazer.x = innerWidth * 0.5; lazer.y = Math.max(40, r.top - 40); lazer.yakin = 0; lazer.skor = 0;
+    Object.assign(lazer, { x: innerWidth * 0.5, y: Math.max(40, r.top - 40), yakin: 0, skor: 0, bekleme: 0, baslangic: performance.now(), yorgun: false });
     $('#lazer-skor').textContent = '0';
     lazerNokta();
     yuz('saskin', 1200);
     tepki('lazer_basla');
   }
-  function lazerBitir() {
+  function lazerBitir(yoruldu = false) {
+    if (mod !== 'lazer') return;
     mod = 'normal';
     govde.classList.remove('lazer');
     goster($('#lazer-katman'), false);
-    yuz('mutlu', 1200);
     degis(0, Math.min(20, lazer.skor * 3));
+    sonEtkilesim = Date.now();
+    if (yoruldu) { yuz('uykulu', 3500); tepki('lazer_bitti'); } else yuz('mutlu', 1200);
   }
   function lazerYakala() {
     lazer.skor++; lazer.yakin = 0; lazer.bekleme = 1.2;
@@ -557,7 +686,7 @@
     zipla(); yuz('mutlu', 1000); kalpler(4, ['🔴', '✨', '💛']);
     Ses.efekt(rastgele(MIYAVLAR));
     degis(0, 3);
-    if (!konusuyor && (lazer.skor === 1 || lazer.skor % 3 === 0)) setTimeout(() => tepki('lazer_yakala'), 400);
+    if (!konusuyor && !lazer.yorgun && (lazer.skor === 1 || lazer.skor % 3 === 0)) setTimeout(() => tepki('lazer_yakala'), 400);
   }
   function lazerKur() {
     const k = $('#lazer-katman');
@@ -567,13 +696,75 @@
     };
     k.addEventListener('pointerdown', tasi);
     k.addEventListener('pointermove', tasi);
-    $('#lazer-bitir').addEventListener('click', lazerBitir);
+    $('#lazer-bitir').addEventListener('click', () => lazerBitir(false));
   }
 
-  // ---------- hareket döngüsü (eğim + lazer kovalama) ----------
+  // ---------- trip soruları ve boşta kalma ----------
+  let soruAcik = null, soruZaman = null, sonEtkilesim = Date.now(), bostaBekleme = 22000, bostaSayisi = 0;
+  const sorulan = new Set();
+  async function soruSor(s) {
+    soruAcik = s; sorulan.add(s.id);
+    $('#soru-evet').textContent = s.evet;
+    $('#soru-hayir').textContent = s.hayir;
+    goster($('#dolap'), false);
+    goster($('#eylemler'), false);
+    goster($('#soru'), true);
+    yuz('saskin');
+    clearTimeout(soruZaman);
+    soruZaman = setTimeout(() => { if (soruAcik === s) soruKapat(); }, 25000);
+    await soyle(s.soru, `soru_${s.id}`);
+  }
+  function soruKapat() {
+    soruAcik = null;
+    goster($('#soru'), false);
+    goster($('#eylemler'), true);
+    yuz('normal');
+  }
+  function soruCevap(evet) {
+    const s = soruAcik;
+    if (!s) return;
+    soruKapat();
+    sonEtkilesim = Date.now();
+    const yz = evet ? s.yuz_evet : s.yuz_hayir;
+    yuz(yz, yz === 'kus' ? 8000 : 3000);
+    if (yz === 'ask') { kalpler(8); Ses.efekt('trill'); degis(0, 8); }
+    else if (yz === 'kus' || yz === 'kizgin') { Ses.efekt('tisla'); degis(0, -5); }
+    else { zipla(); degis(0, 4); }
+    soyle(evet ? s.cevap_evet : s.cevap_hayir, `soru_${s.id}_${evet ? 'evet' : 'hayir'}`);
+  }
+  function bostaKontrol() {
+    if (mod !== 'normal' || konusuyor || soruAcik || mesgul || bas) return;
+    if (Date.now() - sonEtkilesim < bostaBekleme) return;
+    sonEtkilesim = Date.now();
+    bostaBekleme = 20000 + Math.random() * 20000;
+    if (++bostaSayisi > 8) return;
+    const kalan = veri.sorular.filter((s) => !sorulan.has(s.id));
+    if (kalan.length && Math.random() < 0.45) soruSor(rastgele(kalan));
+    else { yuz('saskin', 900); zipla(); tepki('bosta'); }
+  }
+
+  // Uygulamadan çıkıp dönünce / telefonu yan yatırınca
+  let gizlendi = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { gizlendi = Date.now(); return; }
+    if (gizlendi && Date.now() - gizlendi > 20000 && mod === 'normal') {
+      sonEtkilesim = Date.now();
+      setTimeout(() => { yuz('kizgin', 1800); tepki('sekme_donus'); }, 700);
+    }
+  });
+  const yatay = window.matchMedia && matchMedia('(orientation: landscape)');
+  if (yatay) {
+    const yanDegisti = (e) => { if (e.matches && mod === 'normal' && 'ontouchstart' in window) { yuz('sersem', 2000); tepki('yan'); } };
+    if (yatay.addEventListener) yatay.addEventListener('change', yanDegisti); else if (yatay.addListener) yatay.addListener(yanDegisti);
+  }
+
+  // ---------- hareket döngüsü (eğim, lazer kovalama, sinir sönümü) ----------
   let kx = 0, ky = 0, kr = 0, onceki = performance.now();
   function dongu(t) {
     const dt = Math.min(0.05, (t - onceki) / 1000); onceki = t;
+    sinir = Math.max(0, sinir - dt * 7);
+    if (sinir < 30) uyari1 = false;
+    if (sinir < 50) uyari2 = false;
     let hx = egim * 1.1, hy = 0, hr = egim * 0.3;
     if (mod === 'lazer') {
       const r = kedi.getBoundingClientRect();
@@ -587,6 +778,9 @@
       const yakin = Math.hypot(lazer.x - cx, lazer.y - cy) < r.width * 0.5;
       lazer.yakin = yakin && !lazer.bekleme ? lazer.yakin + dt : Math.max(0, lazer.yakin - dt * 2);
       if (lazer.yakin > 0.45) lazerYakala();
+      const sure = (t - lazer.baslangic) / 1000;
+      if (sure > 30 && !lazer.yorgun) { lazer.yorgun = true; yuz('sersem', 2500); tepki('lazer_yorgun'); }
+      if (sure > 45) lazerBitir(true);
     } else if (egim && mod === 'normal') {
       $('#pupiller').style.transform = `translate(${(egim / 45) * 3.5}px, 0)`;
     }
@@ -596,24 +790,16 @@
     requestAnimationFrame(dongu);
   }
 
-  // ---------- gizli sıfırlama: alttaki "buluşma" yazısına 5 sn basılı tut ----------
-  function sifirlamaKur() {
-    const s = $('#sayac');
-    let z = null;
-    s.addEventListener('pointerdown', () => {
-      z = setTimeout(() => {
-        if (confirm('Kedinin sahibi sıfırlansın mı? (Yanlış isim seçildiyse)')) {
-          localStorage.removeItem(ANAHTAR);
-          location.reload();
-        }
-      }, 5000);
-    });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach((e) => s.addEventListener(e, () => clearTimeout(z)));
-  }
-
   async function basla() {
-    renkleriKur();
+    dolapKur();
     renkUygula(kayit.renk || RENKLER[1]);
+    aksUygula(kayit.aks || 'yok');
+    zeminUygula(kayit.zemin || 'oda');
+    if (gelistirici) {
+      const s = $('#sifirla');
+      goster(s, true);
+      s.addEventListener('click', () => { localStorage.removeItem(ANAHTAR); location.reload(); });
+    }
     veri = await fetch('cumleler.json', { cache: 'no-cache' }).then((r) => r.json());
     const kutu = $('#isimler');
     veri.isimler.forEach((isim) => {
@@ -628,17 +814,19 @@
       secilen = null; goster($('#onay'), false); goster($('#isimler'), true);
       tepki('yeniden');
     });
+    $('#soru-evet').addEventListener('click', () => soruCevap(true));
+    $('#soru-hayir').addEventListener('click', () => soruCevap(false));
     document.querySelectorAll('#eylemler button').forEach((b) => b.addEventListener('click', () => {
       const e = b.dataset.eylem;
       if (e === 'mama') mamaVer();
       else if (e === 'lazer') lazerBasla();
       else if (e === 'uyku') uyut();
-      else if (e === 'renk') $('#renkler').classList.toggle('gizli');
+      else if (e === 'dolap') $('#dolap').classList.toggle('gizli');
     }));
     dokunmaKur();
     lazerKur();
-    sifirlamaKur();
     setInterval(() => { if (kayit.sahip) bakimGuncelle(); }, 60000);
+    setInterval(bostaKontrol, 1000);
     requestAnimationFrame(dongu);
   }
 
