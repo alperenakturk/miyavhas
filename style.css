@@ -228,3 +228,10 @@ body.dolapta #haberler { top: max(10px, env(safe-area-inset-top)); }
 }
 @media (max-width: 350px) { #unvan { display: none; } #seviye { padding-right: 4px; } }
 @media (prefers-reduced-motion: reduce) { #uyandir, #ruya-balonu { animation: none; } }
+
+/* Eski iPhone (iOS 16.2 öncesi) renk karıştırmayı bilmez: düz silikon rengi kullan */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .ana-dugme, .yuvarlak, .hap, #seviye, #eylemler button, .isim, #kagit { background: var(--silikon); }
+  .dolgu { background: var(--renk); }
+  .rozet.var { box-shadow: inset 0 0 0 3px var(--pati); }
+}
